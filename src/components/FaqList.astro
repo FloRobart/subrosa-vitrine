@@ -1,0 +1,70 @@
+---
+import type { Faq } from '../data/faq';
+
+interface Props {
+  items: Faq[];
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {items.map((item, index) => (
+    <details open={index === 0}>
+      <summary>
+        <h3>{item.question}</h3>
+      </summary>
+      <p>{item.answer}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 12px;
+    max-width: 820px;
+    margin-inline: auto;
+  }
+  details {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 1.25rem;
+    transition: border-color 0.15s ease;
+  }
+  details[open] {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-small);
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.1rem 2.2rem 1.1rem 0;
+    position: relative;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--rose);
+    transition: transform 0.2s ease;
+  }
+  details[open] summary::after {
+    transform: translateY(-50%) rotate(45deg);
+  }
+  summary h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  details p {
+    color: var(--ink-soft);
+    margin: 0 0 1.2rem;
+  }
+</style>

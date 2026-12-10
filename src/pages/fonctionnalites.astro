@@ -1,0 +1,621 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import Screenshot from '../components/Screenshot.astro';
+import { breadcrumbs, softwareApplication } from '../lib/schema';
+import { getScreenshotImageObjects, hasScreenshot, type ScreenshotName } from '../lib/screenshots';
+
+const crumbs = [{ name: 'Fonctionnalités', path: '/fonctionnalites/' }];
+const screenshots = await getScreenshotImageObjects(Astro.site);
+
+interface FeatureSection {
+  id: string;
+  icon:
+    | 'lock'
+    | 'key-round'
+    | 'wand-sparkles'
+    | 'folder-tree'
+    | 'search'
+    | 'form-input'
+    | 'clipboard-x'
+    | 'palette'
+    | 'image'
+    | 'fingerprint'
+    | 'timer'
+    | 'eye-off'
+    | 'shield-check'
+    | 'refresh-cw'
+    | 'monitor'
+    | 'file-key';
+  /** Real capture shown next to the text (see src/lib/screenshots.ts), null when none fits. */
+  screenshot: ScreenshotName | null;
+  title: string;
+  paragraphs: string[];
+}
+
+interface FeatureGroup {
+  id: string;
+  title: string;
+  intro: string;
+  sections: FeatureSection[];
+}
+
+const groups: FeatureGroup[] = [
+  {
+    id: 'au-quotidien',
+    title: 'Au quotidien',
+    intro: 'Tout ce qu’il faut pour ne plus jamais chercher un mot de passe, sans rien de compliqué.',
+    sections: [
+      {
+        id: 'coffre',
+        icon: 'lock',
+        screenshot: null,
+        title: 'Un coffre chiffré, compatible KeePass',
+        paragraphs: [
+          'Vos comptes sont enregistrés dans un fichier au format KeePass 4 (.kdbx), chiffré avec AES-256 ou ChaCha20. La clé est dérivée de votre mot de passe principal par Argon2id, une méthode conçue pour ralentir énormément quiconque essaierait de le deviner.',
+          'Vous avez déjà un fichier KeePass ? Ouvrez-le : sur un téléphone, SubRosa en range une copie dans son stockage privé. Et votre coffre s’ouvre aussi dans KeePassDX, KeePassXC ou KeePass.',
+        ],
+      },
+      {
+        id: 'comptes',
+        icon: 'key-round',
+        screenshot: 'accountDetails',
+        title: 'Des comptes complets',
+        paragraphs: [
+          'Chaque compte garde un identifiant, un mot de passe, un site, des notes, et autant de champs supplémentaires que vous voulez : question secrète, code d’accès, numéro de client…',
+          'Un compte supprimé part d’abord dans la corbeille : rien ne disparaît par erreur.',
+        ],
+      },
+      {
+        id: 'generateur',
+        icon: 'wand-sparkles',
+        screenshot: 'passwordGenerator',
+        title: 'Générateur de mots de passe',
+        paragraphs: [
+          'Choisissez la longueur, les majuscules, les chiffres et les symboles : SubRosa crée un mot de passe aléatoire, et un indicateur vous montre sa robustesse.',
+          'Un mot de passe différent pour chaque site : si l’un d’eux se fait pirater, vos autres comptes ne risquent rien.',
+        ],
+      },
+      {
+        id: 'organisation',
+        icon: 'folder-tree',
+        screenshot: 'folder',
+        title: 'Des dossiers pour tout ranger',
+        paragraphs: [
+          'Banque, travail, achats en ligne… Rangez vos comptes dans des dossiers et des sous-dossiers. Un fil d’Ariane vous montre toujours où vous êtes.',
+        ],
+      },
+      {
+        id: 'recherche',
+        icon: 'search',
+        screenshot: 'search',
+        title: 'Une recherche immédiate',
+        paragraphs: [
+          'Quelques lettres suffisent : la recherche retrouve un compte par son nom, son identifiant ou son site, dans tous les dossiers.',
+        ],
+      },
+      {
+        id: 'remplissage-automatique',
+        icon: 'form-input',
+        screenshot: null,
+        title: 'Remplissage automatique',
+        paragraphs: [
+          'Choisissez SubRosa comme service de remplissage automatique (Android 10 et plus). Sur un formulaire de connexion, Android propose « Remplir avec SubRosa » : vos identifiants se remplissent après le déverrouillage.',
+          'SubRosa ne propose que les comptes du bon site, vérifié par Android ou par la signature du navigateur. Une page d’imitation ne reçoit rien d’office : c’est justement elle qui ne correspond à aucun compte.',
+          'Les identifiants que vous saisissez dans une autre application peuvent être enregistrés comme nouveau compte, si vous l’acceptez.',
+        ],
+      },
+      {
+        id: 'presse-papiers',
+        icon: 'clipboard-x',
+        screenshot: null,
+        title: 'Un presse-papiers qui s’efface',
+        paragraphs: [
+          'Un mot de passe copié est effacé du presse-papiers après le délai que vous choisissez, même si l’application a été fermée entre-temps. Sur Android 13 et plus, il n’apparaît pas non plus dans l’aperçu du presse-papiers.',
+        ],
+      },
+      {
+        id: 'themes',
+        icon: 'palette',
+        screenshot: 'darkTheme',
+        title: 'Clair, sombre, ou à votre goût',
+        paragraphs: [
+          'Le thème clair, le thème sombre, ou celui de votre téléphone. Et si vous aimez personnaliser, importez votre propre thème au format JSON : une seule couleur suffit pour le créer.',
+        ],
+      },
+      {
+        id: 'icones-des-sites',
+        icon: 'image',
+        screenshot: null,
+        title: 'Les icônes des sites, si vous le souhaitez',
+        paragraphs: [
+          'Chaque compte peut afficher l’icône de son site à la place de sa première lettre. L’option reste désactivée tant que vous ne l’acceptez pas. Activée, elle demande chaque icône directement au site du compte, sans passer par aucun autre serveur, puis la garde chiffrée sur votre téléphone.',
+          'Le site voit donc une connexion de votre appareil, comme quand vous le visitez. Désactiver l’option efface les icônes gardées.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'protection',
+    title: 'Un coffre bien gardé',
+    intro: 'SubRosa se verrouille de lui-même, ne laisse rien traîner et vérifie votre mot de passe principal.',
+    sections: [
+      {
+        id: 'deverrouillage',
+        icon: 'fingerprint',
+        screenshot: null,
+        title: 'Déverrouillage par empreinte ou visage',
+        paragraphs: [
+          'Activez le déverrouillage biométrique : la clé du coffre est alors chiffrée par une clé du Keystore Android, utilisable seulement après une empreinte ou un visage reconnu par la biométrie forte du téléphone.',
+          'L’invite s’affiche à chaque déverrouillage. Si les empreintes enregistrées sur le téléphone changent, la clé devient inutilisable : il faut rouvrir le coffre avec le mot de passe principal.',
+        ],
+      },
+      {
+        id: 'verrouillage',
+        icon: 'timer',
+        screenshot: 'settings',
+        title: 'Verrouillage automatique',
+        paragraphs: [
+          'Le coffre se verrouille quand vous quittez l’application et après un temps sans activité, selon les délais que vous choisissez.',
+          'Au verrouillage, la clé du coffre est effacée de la mémoire : elle est remplie de zéros avant d’être abandonnée.',
+        ],
+      },
+      {
+        id: 'discretion',
+        icon: 'eye-off',
+        screenshot: null,
+        title: 'Discret à l’écran',
+        paragraphs: [
+          'Les captures d’écran sont interdites, et SubRosa apparaît masqué dans la liste des applications récentes : personne ne voit vos comptes par-dessus votre épaule. Vous pouvez désactiver cette protection.',
+        ],
+      },
+      {
+        id: 'mot-de-passe-principal',
+        icon: 'shield-check',
+        screenshot: null,
+        title: 'Un mot de passe principal vraiment solide',
+        paragraphs: [
+          'SubRosa compte les essais qu’il faudrait à un attaquant pour deviner votre nouveau mot de passe principal : mots et prénoms courants, dates, suites de touches AZERTY ou QWERTY… Un mot de passe trouvé en moins de 100 millions d’essais est refusé, avec la raison.',
+          'Les actions sensibles, comme exporter une copie du coffre ou changer le déverrouillage biométrique, redemandent le mot de passe principal.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'plusieurs-appareils',
+    title: 'Sur plusieurs appareils',
+    intro: 'Votre coffre vous suit si vous le voulez, sans que personne d’autre ne puisse l’ouvrir.',
+    sections: [
+      {
+        id: 'synchronisation',
+        icon: 'refresh-cw',
+        screenshot: 'vault',
+        title: 'Synchronisation facultative',
+        paragraphs: [
+          'Avec un compte gratuit, votre coffre se retrouve sur vos autres appareils. La connexion se fait par un code reçu par email : aucun mot de passe de plus à retenir.',
+          'Avant chaque envoi, le coffre est enfermé dans une enveloppe chiffrée sur votre téléphone (AES-256-GCM, avec une clé dérivée de votre mot de passe principal). Le serveur ne connaît ni votre mot de passe principal, ni le contenu du coffre, ni même sa taille exacte.',
+          'Vous avez modifié le coffre sur deux appareils ? Les modifications sont fusionnées compte par compte : pour chaque compte, la version la plus récente l’emporte, et l’autre reste dans son historique.',
+        ],
+      },
+      {
+        id: 'ordinateur',
+        icon: 'monitor',
+        screenshot: null,
+        title: 'Sur ordinateur',
+        paragraphs: [
+          'Votre coffre est un fichier KeePass : ouvrez une copie exportée avec KeePassXC, sur Windows, macOS ou Linux. SubRosa se compile aussi pour Linux et Windows à partir de son code source.',
+        ],
+      },
+      {
+        id: 'export',
+        icon: 'file-key',
+        screenshot: null,
+        title: 'Export et options avancées',
+        paragraphs: [
+          'Exportez une copie de votre fichier quand vous voulez, changez votre mot de passe principal, ou réglez les options avancées de KeePass : fonction de dérivation de clé et algorithme de chiffrement.',
+        ],
+      },
+    ],
+  },
+];
+
+/** What protects what, for the readers who want the details. */
+const securityDetails = [
+  {
+    subject: 'Fichier du coffre',
+    protection:
+      'KeePass 4, chiffré en AES-256 (ou ChaCha20), compressé, avec un flux interne ChaCha20 pour les mots de passe.',
+  },
+  {
+    subject: 'Mot de passe principal',
+    protection:
+      'Jamais enregistré. Clé dérivée par Argon2id (64 Mio, 3 itérations, parallélisme 2). Au moins 8 caractères, et refusé s’il se devine en moins de 10⁸ essais.',
+  },
+  {
+    subject: 'Mémoire',
+    protection:
+      'Mots de passe gardés chiffrés en mémoire. Au verrouillage, la clé dérivée et les valeurs protégées sont remplies de zéros.',
+  },
+  {
+    subject: 'Stockage',
+    protection:
+      'Stockage privé de l’application, exclu des sauvegardes Android. Écriture atomique, avec une copie de la version précédente.',
+  },
+  {
+    subject: 'Biométrie',
+    protection:
+      'Clé du Keystore Android liée à la biométrie forte (classe 3), demandée à chaque déverrouillage, invalidée si les empreintes changent.',
+  },
+  {
+    subject: 'Presse-papiers',
+    protection: 'Secret marqué sensible, effacé après le délai choisi, même si l’application a été fermée.',
+  },
+  {
+    subject: 'Remplissage automatique',
+    protection:
+      'Site vérifié par Android ou navigateur reconnu à sa signature. Sites comparés selon la Public Suffix List : alice.github.io et bob.github.io sont deux sites différents.',
+  },
+  {
+    subject: 'Synchronisation',
+    protection:
+      'Enveloppe AES-256-GCM chiffrée sur l’appareil, clé dérivée par Argon2id (64 Mio, 3 itérations), nonce aléatoire à chaque envoi, taille arrondie à 64 Kio, version scellée dans l’enveloppe. Connexions en HTTPS uniquement.',
+  },
+  {
+    subject: 'Journaux et pistage',
+    protection:
+      'Aucun journal système en version publiée. Aucune mesure d’audience, aucune publicité, aucun rapport de plantage, aucun SDK tiers.',
+  },
+];
+---
+
+<BaseLayout
+  title="Fonctionnalités"
+  description="Coffre chiffré compatible KeePass, générateur, remplissage automatique, empreinte, verrouillage automatique et synchronisation chiffrée : toutes les fonctionnalités de SubRosa."
+  schema={[softwareApplication(Astro.site, screenshots), breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">Fonctionnalités</p>
+    <h1>
+      Tout ce qu'il faut pour garder vos mots de passe <em>secrets</em>
+    </h1>
+    <p class="lead">
+      SubRosa est pensé pour quelqu'un qui n'y connaît rien en informatique :{' '}
+      <strong>un mot de passe principal, des comptes, des dossiers</strong>, et c'est tout. La sécurité, elle, ne fait
+      aucun compromis.
+    </p>
+    <nav class="toc" aria-label="Sommaire des fonctionnalités">
+      {groups.map((group) => (
+        <div class="toc-group">
+          <p>{group.title}</p>
+          <div>
+            {group.sections.map((section) => (
+              <a href={`#${section.id}`}>{section.title}</a>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div class="toc-group">
+        <p>Pour aller plus loin</p>
+        <div>
+          <a href="#securite">Sécurité en détail</a>
+          <a href="#comparatif">Comparatif</a>
+          <a href="#limites">Ce que SubRosa ne fait pas</a>
+        </div>
+      </div>
+    </nav>
+  </section>
+
+  {groups.map((group) => (
+    <div class="container group" id={group.id}>
+      <header class="group-head">
+        <h2>{group.title}</h2>
+        <p>{group.intro}</p>
+      </header>
+      <div class="features">
+        {group.sections.map((section) => (
+          <section
+            id={section.id}
+            class:list={['feature', { 'has-screenshot': section.screenshot && hasScreenshot(section.screenshot) }]}
+          >
+            <span class="icon-chip">
+              <Icon name={section.icon} />
+            </span>
+            <div>
+              <h3>{section.title}</h3>
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+            {section.screenshot && <Screenshot name={section.screenshot} class="feature-screenshot" />}
+          </section>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  <section class="section" id="securite">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Sécurité en détail</p>
+        <h2>Sous le capot</h2>
+        <p>
+          Pour celles et ceux qui veulent savoir exactement comment leurs mots de passe sont protégés. Chaque point se
+          vérifie dans le{' '}
+          <a href="https://github.com/FloRobart/subrosa-app" rel="noopener">
+            code source
+          </a>
+          .
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Élément</th>
+              <th scope="col">Protection</th>
+            </tr>
+          </thead>
+          <tbody>
+            {securityDetails.map((detail) => (
+              <tr>
+                <th scope="row">{detail.subject}</th>
+                <td>{detail.protection}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised" id="comparatif">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Comparatif</p>
+        <h2>SubRosa face aux autres façons de garder ses mots de passe</h2>
+        <p>Chaque méthode a ses forces. Voici où se situe SubRosa.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">SubRosa</th>
+              <th scope="col">Carnet ou notes du téléphone</th>
+              <th scope="col">Gestionnaire du navigateur</th>
+              <th scope="col">Gestionnaire en ligne</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Prix</th>
+              <td>
+                <strong>Gratuit</strong>
+              </td>
+              <td>Gratuit</td>
+              <td>Gratuit</td>
+              <td>Gratuit ou abonnement</td>
+            </tr>
+            <tr>
+              <th scope="row">Mots de passe chiffrés</th>
+              <td>
+                <strong>Oui, sur le téléphone</strong>
+              </td>
+              <td>Non</td>
+              <td>Variable</td>
+              <td>Oui</td>
+            </tr>
+            <tr>
+              <th scope="row">Utilisable sans compte</th>
+              <td>
+                <strong>Oui</strong>
+              </td>
+              <td>Oui</td>
+              <td>Variable</td>
+              <td>Non</td>
+            </tr>
+            <tr>
+              <th scope="row">Mot de passe généré pour chaque site</th>
+              <td>
+                <strong>Oui</strong>
+              </td>
+              <td>Non</td>
+              <td>Oui</td>
+              <td>Oui</td>
+            </tr>
+            <tr>
+              <th scope="row">Remplissage dans les applications</th>
+              <td>
+                <strong>Oui (Android 10 et plus)</strong>
+              </td>
+              <td>Non</td>
+              <td>Variable</td>
+              <td>Oui</td>
+            </tr>
+            <tr>
+              <th scope="row">Format ouvert, lisible ailleurs</th>
+              <td>
+                <strong>Oui (KeePass)</strong>
+              </td>
+              <td>Sans objet</td>
+              <td>Export seulement</td>
+              <td>Export seulement</td>
+            </tr>
+            <tr>
+              <th scope="row">Code source ouvert</th>
+              <td>
+                <strong>Oui (GPL-3.0)</strong>
+              </td>
+              <td>Sans objet</td>
+              <td>Variable</td>
+              <td>Variable</td>
+            </tr>
+            <tr>
+              <th scope="row">Publicité ou pistage</th>
+              <td>
+                <strong>Aucun</strong>
+              </td>
+              <td>Aucun</td>
+              <td>Variable</td>
+              <td>Variable</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limites">
+    <div class="container grid grid-2">
+      <div>
+        <p class="eyebrow">En toute honnêteté</p>
+        <h2>Ce que SubRosa ne fait pas</h2>
+        <p>Pour que vous sachiez exactement à quoi vous attendre.</p>
+      </div>
+      <ul class="check-list limits">
+        <li>
+          <Icon name="ban" size={18} />
+          <span>
+            Pas de récupération du mot de passe principal : personne, pas même l'auteur, ne peut ouvrir votre coffre
+            sans lui. Notez-le en lieu sûr.
+          </span>
+        </li>
+        <li>
+          <Icon name="ban" size={18} />
+          <span>
+            Pas de codes de double authentification (TOTP) : gardez-les dans une application dédiée, à part de vos mots
+            de passe.
+          </span>
+        </li>
+        <li>
+          <Icon name="ban" size={18} />
+          <span>Pas d'application iPhone, ni d'extension pour les navigateurs d'ordinateur.</span>
+        </li>
+        <li>
+          <Icon name="ban" size={18} />
+          <span>Pas de coffre partagé entre plusieurs personnes : chaque coffre a un seul propriétaire.</span>
+        </li>
+        <li>
+          <Icon name="ban" size={18} />
+          <span>Pas de publicité, pas d'offre premium, pas de revente de données.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  .toc {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+  .toc-group p {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .toc-group div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toc a {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--ink);
+    border-color: var(--rose);
+  }
+
+  .group {
+    padding-block: clamp(24px, 4vw, 40px);
+    scroll-margin-top: 80px;
+  }
+  .group-head {
+    margin-bottom: 20px;
+    max-width: 700px;
+  }
+  .group-head p {
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+  }
+  .features {
+    display: grid;
+    gap: 16px;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    padding: clamp(22px, 4vw, 36px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    scroll-margin-top: 90px;
+  }
+  .feature p {
+    color: var(--ink-soft);
+  }
+  .feature p:last-child {
+    margin-bottom: 0;
+  }
+  /* Screenshot in a third column on wide screens, under the text otherwise. */
+  .feature.has-screenshot {
+    grid-template-columns: auto 1fr minmax(0, 240px);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .feature.has-screenshot {
+      grid-template-columns: auto 1fr;
+    }
+    .feature :global(.feature-screenshot) {
+      grid-column: 2;
+      max-width: 260px;
+      margin: 0.5rem 0 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .feature,
+    .feature.has-screenshot {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .feature :global(.feature-screenshot) {
+      grid-column: 1;
+      margin-inline: auto;
+    }
+  }
+  .feature .icon-chip {
+    margin: 0;
+  }
+  @media (max-width: 560px) {
+    .feature .icon-chip {
+      margin-bottom: 1rem;
+    }
+  }
+
+  #securite,
+  #comparatif,
+  #limites {
+    scroll-margin-top: 70px;
+  }
+  .limits svg {
+    color: var(--rose);
+  }
+</style>

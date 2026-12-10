@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import { SITE } from '../config/site';
+import { FAQS } from '../data/faq';
+import { breadcrumbs, faqPage } from '../lib/schema';
+
+const crumbs = [{ name: 'FAQ', path: '/faq/' }];
+---
+
+<BaseLayout
+  title="Questions fréquentes sur SubRosa"
+  description="SubRosa est-il gratuit ? Où sont stockés mes mots de passe ? Que se passe-t-il si j'oublie mon mot de passe principal ? Toutes les réponses sur le gestionnaire de mots de passe SubRosa."
+  schema={[faqPage(FAQS), breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">FAQ</p>
+    <h1>Questions fréquentes</h1>
+    <p class="lead">
+      Tout ce qu'il faut savoir sur SubRosa, le gestionnaire de mots de passe libre et gratuit, compatible KeePass. Une
+      autre question ? Écrivez à <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>.
+    </p>
+  </section>
+
+  <section class="container faq-wrap">
+    <FaqList items={FAQS} />
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  .faq-wrap {
+    padding-bottom: 24px;
+  }
+  .faq-wrap :global(.faq) {
+    margin-inline: 0;
+  }
+</style>

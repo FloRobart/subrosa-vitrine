@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { SCREENSHOTS, findScreenshotImage, type ScreenshotName } from '../lib/screenshots';
+
+/*
+ * Real screenshot of the app (see src/lib/screenshots.ts).
+ * Renders nothing while the image file has not been added.
+ */
+interface Props {
+  name: ScreenshotName;
+  /** Loads the image right away: only for a screenshot visible without scrolling. */
+  eager?: boolean;
+  /** Shows the short caption of the screenshot under it (the gallery of the home page). */
+  showCaption?: boolean;
+  class?: string;
+}
+
+const { name, eager = false, showCaption = false, class: className } = Astro.props;
+const screenshot = SCREENSHOTS[name];
+const image = findScreenshotImage(name);
+
+/** Candidate widths of the responsive image, per kind of screenshot. */
+const WIDTHS_BY_KIND = {
+  phone: [280, 420, 560, 780],
+  desktop: [480, 800, 1200, 1600],
+};
+
+/** Displayed width of the screenshot, so the browser picks the right file. */
+const SIZES_BY_KIND = {
+  phone: '(max-width: 600px) 75vw, 320px',
+  desktop: '(max-width: 900px) 100vw, 860px',
+};
+
+/* Never ask for a version wider than the original image. */
+const widths = image ? WIDTHS_BY_KIND[screenshot.kind].filter((width) => width <= image.width) : [];
+const usableWidths = image && widths.length === 0 ? [image.width] : widths;
+---
+
+{image && (
+  <figure class:list={['screenshot', `screenshot-${screenshot.kind}`, className]}>
+    <div class="frame">
+      <Image
+        src={image}
+        alt={screenshot.alt}
+        widths={usableWidths}
+        sizes={SIZES_BY_KIND[screenshot.kind]}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </div>
+    {showCaption && <figcaption>{screenshot.caption}</figcaption>}
+  </figure>
+)}
+
+<style>
+  .screenshot {
+    margin: 0;
+  }
+  .screenshot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Phone frame: a dark bezel, lit from below by the crimson of the rose. */
+  .screenshot-phone {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+  .screenshot-phone .frame {
+    padding: 9px;
+    border-radius: 38px;
+    background: linear-gradient(160deg, #20324b, #060d18 60%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08) inset,
+      0 28px 60px -24px rgb(165 25 55 / 0.55),
+      0 18px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .screenshot-phone :global(img) {
+    border-radius: 30px;
+  }
+
+  .screenshot-desktop .frame {
+    max-width: 860px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  figcaption {
+    margin-top: 0.9rem;
+    text-align: center;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,174 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV, SITE } from '../config/site';
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => currentPath.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="brand" aria-label="SubRosa, accueil">
+      <Logo size={34} />
+      <span>SubRosa</span>
+    </a>
+
+    <nav aria-label="Navigation principale" class="navigation-desktop">
+      <ul>
+        {NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="button button-primary button-small download-desktop" href={SITE.android.apk} rel="noopener">
+      <Icon name="download" size={18} /> Télécharger
+    </a>
+
+    <details class="navigation-mobile">
+      <summary aria-label="Ouvrir le menu">
+        <Icon name="menu" size={24} />
+      </summary>
+      <nav aria-label="Navigation mobile">
+        <ul>
+          {NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/a-propos/" aria-current={isActive('/a-propos/') ? 'page' : undefined}>
+              À propos
+            </a>
+          </li>
+        </ul>
+        <a class="button button-primary" href={SITE.android.apk} rel="noopener">
+          <Icon name="download" size={18} /> Télécharger l'APK
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.3) blur(14px);
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.45rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .brand:hover {
+    color: var(--ink);
+  }
+  .navigation-desktop ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .navigation-desktop a,
+  .navigation-mobile ul a {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 0.97rem;
+    text-decoration: none;
+  }
+  .navigation-desktop a:hover,
+  .navigation-desktop a[aria-current='page'] {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .navigation-desktop a[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--crimson-bright);
+  }
+
+  .navigation-mobile {
+    display: none;
+    position: relative;
+  }
+  .navigation-mobile summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .navigation-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+  .navigation-mobile nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: min(86vw, 310px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0.75rem;
+  }
+  .navigation-mobile ul {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+  }
+  .navigation-mobile ul a {
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-small);
+    font-size: 1.05rem;
+  }
+  .navigation-mobile ul a:hover,
+  .navigation-mobile ul a[aria-current='page'] {
+    color: var(--ink);
+    background: var(--surface-hover);
+  }
+  .navigation-mobile .button {
+    width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .navigation-desktop,
+    .download-desktop {
+      display: none;
+    }
+    .navigation-mobile {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,698 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import SafeDial from '../components/SafeDial.astro';
+import Screenshot from '../components/Screenshot.astro';
+import VaultEnvelopeDemo from '../components/VaultEnvelopeDemo.astro';
+import { SITE } from '../config/site';
+import { FAQS } from '../data/faq';
+import { softwareApplication } from '../lib/schema';
+import { getScreenshotImageObjects, type ScreenshotName } from '../lib/screenshots';
+
+const screenshots = await getScreenshotImageObjects(Astro.site);
+const isOnFdroid = SITE.android.fdroid.isPublished;
+
+/* Displayed only: no FAQPage markup here, these questions are already marked up
+   on /faq/ and Google asks to mark up a repeated FAQ only once. */
+const homeFaqs = FAQS.filter((faq) => faq.isOnHomePage);
+
+/** Everyday habits with passwords, each with the answer of SubRosa. The template adds the guillemets. */
+const problems = [
+  {
+    icon: 'wand-sparkles',
+    quote: 'J’ai le même mot de passe partout.',
+    answer:
+      'Il suffit qu’un seul site se fasse pirater pour ouvrir tous vos comptes. SubRosa crée un mot de passe solide et différent pour chacun, et s’en souvient à votre place.',
+  },
+  {
+    icon: 'lock',
+    quote: 'Je les note dans mon téléphone.',
+    answer:
+      'Une note se lit par quiconque tient votre téléphone. Dans SubRosa, tout est chiffré, et le coffre se verrouille tout seul dès que vous ne vous en servez plus.',
+  },
+  {
+    icon: 'key-round',
+    quote: 'Mot de passe oublié… encore.',
+    answer:
+      'Réinitialiser, attendre l’email, recommencer. Avec SubRosa, vous ne retenez plus qu’un seul mot de passe : celui qui ouvre votre coffre.',
+  },
+  {
+    icon: 'server',
+    quote: 'Tout confier à une entreprise\u00a0? Non merci.',
+    answer:
+      'Votre coffre reste sur votre téléphone. La synchronisation est facultative, et le serveur ne reçoit qu’une enveloppe qu’il ne peut pas ouvrir.',
+  },
+  {
+    icon: 'clipboard-x',
+    quote: 'Mon mot de passe traîne dans le presse-papiers.',
+    answer:
+      'SubRosa le vide après le délai de votre choix. Sur Android 13 et plus, il n’apparaît même pas dans l’aperçu du presse-papiers.',
+  },
+  {
+    icon: 'file-key',
+    quote: 'Et si l’application disparaît un jour\u00a0?',
+    answer:
+      'Votre coffre est un fichier KeePass standard : il s’ouvre aussi dans KeePassDX, KeePassXC ou KeePass. Vous n’êtes jamais enfermé.',
+  },
+] as const;
+
+const features = [
+  {
+    icon: 'lock',
+    title: 'Un coffre chiffré',
+    text: 'Le format KeePass 4 : AES-256 ou ChaCha20, et une clé dérivée par Argon2id. Votre mot de passe principal n’est jamais enregistré.',
+    anchor: 'coffre',
+  },
+  {
+    icon: 'wand-sparkles',
+    title: 'Générateur',
+    text: 'Longueur, majuscules, chiffres, symboles : un mot de passe solide en un geste, avec son indicateur de robustesse.',
+    anchor: 'generateur',
+  },
+  {
+    icon: 'form-input',
+    title: 'Remplissage automatique',
+    text: 'Vos identifiants remplis dans les applications et les navigateurs, seulement sur le bon site.',
+    anchor: 'remplissage-automatique',
+  },
+  {
+    icon: 'fingerprint',
+    title: 'Empreinte ou visage',
+    text: 'La biométrie forte d’Android déverrouille le coffre, et elle est demandée à chaque fois.',
+    anchor: 'deverrouillage',
+  },
+  {
+    icon: 'folder-tree',
+    title: 'Dossiers et recherche',
+    text: 'Rangez vos comptes comme vous voulez, et retrouvez-les par nom, identifiant ou site.',
+    anchor: 'organisation',
+  },
+  {
+    icon: 'refresh-cw',
+    title: 'Synchronisation facultative',
+    text: 'Vos appareils à jour, et les modifications fusionnées compte par compte.',
+    anchor: 'synchronisation',
+  },
+  {
+    icon: 'eye-off',
+    title: 'Discret',
+    text: 'Captures d’écran interdites, application masquée dans les applications récentes.',
+    anchor: 'discretion',
+  },
+  {
+    icon: 'palette',
+    title: 'Thèmes',
+    text: 'Clair, sombre ou celui du système, et même vos propres thèmes.',
+    anchor: 'themes',
+  },
+] as const;
+
+/** Screenshots of the gallery, in the order of a first visit. The dark theme is in the hero. */
+const galleryScreenshots: ScreenshotName[] = [
+  'vault',
+  'accountDetails',
+  'passwordGenerator',
+  'folder',
+  'search',
+  'settings',
+];
+---
+
+<BaseLayout schema={[softwareApplication(Astro.site, screenshots)]}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Gestionnaire de mots de passe pour Android</p>
+        <h1>
+          Vos mots de passe, gardés <em>sous la rose</em>.
+        </h1>
+        <p class="lead">
+          <strong>SubRosa</strong> range tous vos mots de passe dans un coffre chiffré, sur votre téléphone. Vous n'en
+          retenez plus qu'un seul : le vôtre. Libre, gratuit, sans publicité ni pistage, et compatible KeePass.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={SITE.android.apk} rel="noopener">
+            <Icon name="download" size={18} /> Télécharger l'APK
+          </a>
+          <a class="button button-ghost" href="#comment-ca-marche">
+            Comment ça marche ?
+          </a>
+        </div>
+        <p class="hero-note">Android 10 ou plus récent · {isOnFdroid ? 'Aussi sur F-Droid' : 'Bientôt sur F-Droid'}</p>
+        <ul class="pill-list">
+          <li>
+            <Icon name="check" size={18} /> Gratuit, sans pub
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Aucun compte obligatoire
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Compatible KeePass
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Code source ouvert
+          </li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <SafeDial class="hero-dial" />
+        <Screenshot name="darkTheme" eager class="hero-phone" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMS SOLVED -->
+  <section class="section section-raised" id="problemes">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Les habitudes que SubRosa remplace</p>
+        <h2>
+          Des dizaines de comptes, <em>un seul</em> mot de passe à retenir
+        </h2>
+        <p>
+          Personne ne peut retenir un mot de passe solide par site. Alors on triche, et chacun sait que ce n'est pas une
+          bonne idée. Vous reconnaissez-vous ?
+        </p>
+      </div>
+      <ul class="grid grid-3 problems">
+        {problems.map((problem) => (
+          <li class="card problem">
+            <span class="icon-chip">
+              <Icon name={problem.icon} />
+            </span>
+            <p class="problem-quote">«&nbsp;{problem.quote}&nbsp;»</p>
+            <p class="problem-answer">
+              <Icon name="arrow-right" size={16} />
+              <span>{problem.answer}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="comment-ca-marche">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Simple comme 1, 2, 3</p>
+        <h2>Comment ça marche ?</h2>
+        <p>
+          Un mot de passe principal, des comptes, des dossiers, et c'est tout. Pas besoin d'y connaître quoi que ce
+          soit.
+        </p>
+      </div>
+      <ol class="steps grid grid-3">
+        <li class="card">
+          <span class="step-number">1</span>
+          <h3>Choisissez votre mot de passe principal</h3>
+          <p>
+            C'est le seul à retenir. SubRosa refuse ceux qui se devinent trop vite (prénoms, dates, suites de touches…)
+            et vous explique pourquoi.
+          </p>
+        </li>
+        <li class="card">
+          <span class="step-number">2</span>
+          <h3>Ajoutez vos comptes</h3>
+          <p>
+            Un nom, un identifiant, et un mot de passe créé par le générateur. Rangez-les dans des dossiers, ou ouvrez
+            le fichier KeePass que vous avez déjà.
+          </p>
+        </li>
+        <li class="card">
+          <span class="step-number">3</span>
+          <h3>Connectez-vous d'un geste</h3>
+          <p>
+            SubRosa remplit vos identifiants dans les applications et le navigateur, après votre empreinte ou votre mot
+            de passe principal.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SYNCHRONISATION DEMO -->
+  <section class="section section-raised" id="synchronisation">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Synchronisation facultative</p>
+        <h2>
+          Vos appareils à jour, le serveur <em>dans le noir</em>
+        </h2>
+        <p>
+          Pour retrouver votre coffre sur un autre appareil, activez la synchronisation avec un compte gratuit. Avant
+          chaque envoi, SubRosa enferme le coffre, déjà chiffré, dans une seconde enveloppe chiffrée sur votre téléphone
+          : le serveur garde vos données sans pouvoir les lire. Essayez : modifiez un compte à gauche, et regardez ce
+          que reçoit le serveur à droite.
+        </p>
+      </div>
+      <VaultEnvelopeDemo />
+      <ul class="pill-list demo-points">
+        <li>
+          <Icon name="check" size={18} /> Chiffrée sur le téléphone, avant l'envoi
+        </li>
+        <li>
+          <Icon name="check" size={18} /> Taille arrondie à 64 Kio
+        </li>
+        <li>
+          <Icon name="check" size={18} /> Fusion compte par compte, sans rien écraser
+        </li>
+        <li>
+          <Icon name="check" size={18} /> Connexion par un code reçu par email
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Fonctionnalités</p>
+        <h2>Tout ce qu'il faut, rien de superflu</h2>
+        <p>SubRosa est pensé pour quelqu'un qui n'y connaît rien en informatique, sans rien céder sur la sécurité.</p>
+      </div>
+      <div class="grid grid-4">
+        {features.map((feature) => (
+          <a class="card card-link feature-card" href={`/fonctionnalites/#${feature.anchor}`}>
+            <span class="icon-chip">
+              <Icon name={feature.icon} />
+            </span>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </a>
+        ))}
+      </div>
+      <p class="center-link">
+        <a href="/fonctionnalites/">
+          Voir toutes les fonctionnalités <Icon name="arrow-right" size={16} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section section-raised" id="apercu">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Aperçu</p>
+        <h2>Calme, clair, et toujours sous la main</h2>
+        <p>Les vrais écrans de l'application, avec un coffre de démonstration.</p>
+      </div>
+    </div>
+    <ul class="gallery" aria-label="Captures d'écran de SubRosa">
+      {galleryScreenshots.map((name) => (
+        <li>
+          <Screenshot name={name} showCaption />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="section" id="securite">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Sécurité</p>
+        <h2>Ce qui protège vos mots de passe</h2>
+        <p class="lead">
+          Pas de promesse vague : voici exactement ce que fait SubRosa. Le code est public, chacun peut le vérifier.
+        </p>
+        <a class="button button-ghost" href="/fonctionnalites/#securite">
+          Tout savoir sur la sécurité <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+      <ul class="check-list security-list">
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Chiffrement AES-256 ou ChaCha20</strong>, avec une clé dérivée par Argon2id (64 Mio, 3 itérations).
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Mot de passe principal jamais enregistré</strong> ; les clés sont effacées de la mémoire au
+            verrouillage.
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Coffre rangé dans le stockage privé</strong> de l'application, exclu des sauvegardes Android.
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Biométrie demandée à chaque déverrouillage</strong>, par une clé du Keystore Android.
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Remplissage automatique prudent</strong> : seulement sur un site vérifié, jamais sur une imitation.
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          <span>
+            <strong>Aucun pistage</strong> : ni publicité, ni statistiques, ni rapport de plantage, ni SDK tiers.
+          </span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FREE -->
+  <section class="section section-raised">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Libre et gratuit</p>
+        <h2>Pas d'abonnement. Pas de pub. Rien à vous vendre.</h2>
+        <p class="lead">
+          SubRosa est un projet indépendant et un logiciel libre. Toutes ses fonctionnalités sont gratuites, pour tout
+          le monde, et son code est public : chacun peut vérifier ce qu'il fait de vos mots de passe.
+        </p>
+      </div>
+      <ul class="grid free-list">
+        <li class="card">
+          <span class="icon-chip">
+            <Icon name="heart-handshake" />
+          </span>
+          <div>
+            <h3>0 €, pour toujours</h3>
+            <p>Aucune version premium, aucune fonctionnalité bloquée.</p>
+          </div>
+        </li>
+        <li class="card">
+          <span class="icon-chip">
+            <Icon name="ban" />
+          </span>
+          <div>
+            <h3>Zéro pistage</h3>
+            <p>Ni publicité, ni mesure d'audience, ni revente de données.</p>
+          </div>
+        </li>
+        <li class="card">
+          <span class="icon-chip">
+            <Icon name="code" />
+          </span>
+          <div>
+            <h3>Code ouvert</h3>
+            <p>Publié sous licence GPL-3.0, vérifiable par tous.</p>
+          </div>
+        </li>
+        <li class="card">
+          <span class="icon-chip">
+            <Icon name="file-key" />
+          </span>
+          <div>
+            <h3>Votre fichier, à vous</h3>
+            <p>Un fichier KeePass standard, que vous exportez quand vous voulez.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="section" id="installer">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Installer</p>
+        <h2>Sur votre téléphone Android</h2>
+        <p>SubRosa fonctionne sur Android 10 ou plus récent. L'installation prend une minute.</p>
+      </div>
+      <div class="grid grid-3">
+        <a class="card card-link install-card" href={SITE.android.apk} rel="noopener">
+          <span class="icon-chip">
+            <Icon name="download" />
+          </span>
+          <h3>APK sur GitHub</h3>
+          <p>La dernière version, signée par son auteur, téléchargée directement depuis GitHub.</p>
+        </a>
+        <a class="card card-link install-card" href="/installer/#f-droid">
+          <span class="icon-chip">
+            <Icon name="package-open" />
+          </span>
+          <h3>F-Droid {!isOnFdroid && <span class="soon">Bientôt</span>}</h3>
+          <p>
+            Le magasin d'applications libres, avec les mises à jour automatiques.
+            {isOnFdroid ? 'Installez SubRosa en un geste.' : 'SubRosa y arrive bientôt.'}
+          </p>
+        </a>
+        <a class="card card-link install-card" href="/installer/#ordinateur">
+          <span class="icon-chip">
+            <Icon name="monitor" />
+          </span>
+          <h3>Sur ordinateur</h3>
+          <p>Ouvrez le même fichier avec KeePassXC, ou compilez SubRosa pour Linux ou Windows.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-raised">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2>Vous vous demandez sûrement…</h2>
+      </div>
+      <FaqList items={homeFaqs} />
+      <p class="center-link">
+        <a href="/faq/">
+          Toutes les questions <Icon name="arrow-right" size={16} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  /*------*/
+  /* Hero */
+  /*------*/
+
+  .hero {
+    overflow: hidden;
+    padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px);
+    background: radial-gradient(
+      55% 60% at 80% 40%,
+      color-mix(in srgb, var(--crimson-deep) 30%, transparent),
+      transparent 70%
+    );
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 1.75rem 0 0.9rem;
+  }
+  .hero-note {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* The phone stands in the middle of the dial of a safe */
+  .hero-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .hero-visual :global(.hero-dial) {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: min(132%, 600px);
+    transform: translate(-50%, -50%);
+  }
+  .hero-visual :global(.hero-phone) {
+    position: relative;
+    width: min(100%, 290px);
+  }
+
+  /*----------*/
+  /* Problems */
+  /*----------*/
+
+  .problems {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .problem {
+    display: flex;
+    flex-direction: column;
+  }
+  .problem-quote {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--ink) !important;
+  }
+  .problem-answer {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+  .problem-answer :global(svg) {
+    flex: none;
+    margin-top: 0.3em;
+    color: var(--rose);
+  }
+
+  /*--------------*/
+  /* How it works */
+  /*--------------*/
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    border: 1px solid var(--crimson-bright);
+    color: var(--rose);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .demo-points {
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  /*----------*/
+  /* Features */
+  /*----------*/
+
+  .feature-card h3 {
+    font-size: 1.1rem;
+  }
+  .center-link {
+    text-align: center;
+    margin: 2rem 0 0;
+    font-weight: 700;
+  }
+  .center-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /*---------*/
+  /* Gallery */
+  /*---------*/
+
+  /* A row of phones that scrolls sideways when the window is too narrow to show them all. */
+  .gallery {
+    /* Lines the first phone up with the text of the page; also the snap position, so the row starts there. */
+    --gallery-inset: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
+
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    margin: 0;
+    padding: 8px var(--gallery-inset) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gallery-inset);
+    scrollbar-width: thin;
+  }
+  .gallery li {
+    flex: none;
+    width: clamp(200px, 24vw, 240px);
+    scroll-snap-align: start;
+  }
+
+  /*--------------------*/
+  /* Security and free  */
+  /*--------------------*/
+
+  .split {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .split .lead {
+    margin-bottom: 1.5rem;
+  }
+  .security-list {
+    margin: 0;
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .free-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .free-list .card {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .free-list .icon-chip {
+    flex: none;
+    margin: 0;
+  }
+  .free-list h3 {
+    font-size: 1.05rem;
+  }
+
+  /*---------*/
+  /* Install */
+  /*---------*/
+
+  .install-card h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .soon {
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    border: 1px dashed var(--line-strong);
+    color: var(--ink-soft);
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+</style>

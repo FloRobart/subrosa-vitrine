@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+import { toAbsoluteUrl, breadcrumbs } from '../lib/schema';
+
+const crumbs = [{ name: 'À propos', path: '/a-propos/' }];
+const aboutPage = {
+  '@type': 'AboutPage',
+  name: 'À propos de SubRosa',
+  url: toAbsoluteUrl('/a-propos/', Astro.site),
+  about: { '@id': toAbsoluteUrl('/#app', Astro.site) },
+  inLanguage: 'fr-FR',
+};
+---
+
+<BaseLayout
+  title="À propos : un gestionnaire de mots de passe libre et indépendant"
+  description="SubRosa est un projet libre créé par Floris Robart pour protéger ses mots de passe sans compétences en informatique ni confiance aveugle. D'où vient son nom, ses principes, son code."
+  schema={[aboutPage, breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">À propos</p>
+    <h1>
+      Un secret bien gardé, <em>sub rosa</em>
+    </h1>
+    <p class="lead">
+      SubRosa est né d'une conviction simple : protéger ses mots de passe ne devrait demander ni compétences en
+      informatique, ni confiance aveugle envers une entreprise.
+    </p>
+  </section>
+
+  <section class="container prose">
+    <h2>Pourquoi « SubRosa » ?</h2>
+    <p>
+      Depuis l'Antiquité, la rose est un symbole du secret. Selon une tradition ancienne, une rose suspendue au-dessus
+      d'une table rappelait que tout ce qui s'y disait devait rester confidentiel. L'expression latine
+      <em lang="la">sub rosa</em>, « sous la rose », est restée pour dire « en secret ».
+    </p>
+    <p>
+      Le logo reprend cette idée : un écusson pour la protection, une rose pour le secret, et une serrure que vous seul
+      savez ouvrir.
+    </p>
+
+    <h2>Nos principes</h2>
+    <ul class="check-list">
+      <li>
+        <Icon name="check" size={18} />
+        <span>
+          <strong>Simple pour tous.</strong> Un mot de passe principal, des comptes, des dossiers, et c'est tout.
+          SubRosa est pensé pour quelqu'un qui n'y connaît rien en informatique.
+        </span>
+      </li>
+      <li>
+        <Icon name="check" size={18} />
+        <span>
+          <strong>Vos données chez vous.</strong> Le coffre reste sur votre téléphone. La synchronisation est
+          facultative, et le serveur ne reçoit qu'une enveloppe qu'il ne peut pas ouvrir.
+        </span>
+      </li>
+      <li>
+        <Icon name="check" size={18} />
+        <span>
+          <strong>Jamais enfermé.</strong> Le format KeePass, ouvert et documenté, se lit dans d'autres applications :
+          vous pouvez partir quand vous voulez, avec tous vos comptes.
+        </span>
+      </li>
+      <li>
+        <Icon name="check" size={18} />
+        <span>
+          <strong>Honnête.</strong> Pas de promesse vague : les fonctionnalités disent exactement ce qui est fait, et ce
+          que SubRosa ne fait pas.
+        </span>
+      </li>
+      <li>
+        <Icon name="check" size={18} />
+        <span>
+          <strong>Gratuit et indépendant.</strong> Aucune publicité, aucun pistage, aucune fonctionnalité payante.
+        </span>
+      </li>
+    </ul>
+
+    <h2>Un projet libre</h2>
+    <p>
+      SubRosa est développé par{' '}
+      <a href={SITE.author.url} rel="author noopener">
+        {SITE.author.name}
+      </a>{' '}
+      et publié sous licence{' '}
+      <a href={SITE.licenseUrl} rel="noopener">
+        GNU GPL v3
+      </a>
+      . L'application (Flutter, pour Android, Linux et Windows), le serveur de synchronisation (Node.js, TypeScript et
+      PostgreSQL) et leur déploiement sont disponibles sur GitHub :
+    </p>
+    <ul>
+      <li>
+        <a href={SITE.github.app} rel="noopener">
+          subrosa-app
+        </a>{' '}
+        — l'application
+      </li>
+      <li>
+        <a href={SITE.github.server} rel="noopener">
+          subrosa-api
+        </a>{' '}
+        — le serveur de synchronisation
+      </li>
+      <li>
+        <a href={SITE.github.database} rel="noopener">
+          subrosa-database
+        </a>{' '}
+        — la base de données et ses migrations
+      </li>
+      <li>
+        <a href={SITE.github.wrapper} rel="noopener">
+          subrosa-wrapper
+        </a>{' '}
+        — le déploiement de tout l'écosystème
+      </li>
+      <li>
+        <a href={SITE.github.website} rel="noopener">
+          subrosa-vitrine
+        </a>{' '}
+        — ce site
+      </li>
+    </ul>
+
+    <h2>Un écosystème de logiciels libres</h2>
+    <p>
+      SubRosa rejoint les autres projets libres du même auteur :
+      <a href={SITE.siblingProjects.econoris} rel="noopener">
+        Econoris
+      </a>
+      , pour gérer son budget, et
+      <a href={SITE.siblingProjects.hollyList} rel="noopener">
+        HollyList
+      </a>
+      , pour les cadeaux et les fêtes de vos proches. La connexion y passe par{' '}
+      <a href={SITE.github.auth} rel="noopener">
+        FlorAccess
+      </a>
+      , le service d'authentification commun à ces projets, avec un simple code reçu par email.
+    </p>
+
+    <h2>Contact, bugs et suggestions</h2>
+    <p>
+      Un bug ou une idée de fonctionnalité ? Toutes les remarques sont lues et prises en compte : écrivez à
+      <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a> ou ouvrez une issue sur
+      <a href={`${SITE.github.app}/issues`} rel="noopener">
+        GitHub
+      </a>
+      .
+    </p>
+    <p>
+      Vous avez trouvé une faille de sécurité ? Écrivez plutôt par email, sans la rendre publique : elle sera corrigée
+      avant d'être annoncée.
+    </p>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

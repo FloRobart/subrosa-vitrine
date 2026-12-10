@@ -1,0 +1,405 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config/site';
+
+/*
+ * Public privacy policy of the site AND of the app: the app links to this page
+ * (LegalLinks.privacyPolicyUrl in subrosa-app), and so does the store listing.
+ * Keep it in line with PRIVACY_POLICY.md of subrosa-app whenever one of them changes.
+ */
+const crumbs = [{ name: 'Confidentialité', path: '/confidentialite/' }];
+const contactMailto = `mailto:${SITE.author.email}`;
+const accountDeletionMailto = `${contactMailto}?subject=Suppression%20de%20mon%20compte%20SubRosa`;
+const englishPolicyUrl = `${SITE.github.app}/blob/main/PRIVACY_POLICY.en.md`;
+
+/* Update this date whenever the content of the policy changes. */
+const lastUpdated = new Date('2026-12-10');
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+---
+
+<BaseLayout
+  title="Politique de confidentialité"
+  description="Ce que SubRosa fait de vos données : mot de passe principal jamais transmis, coffre chiffré sur votre téléphone, compte et synchronisation facultatifs, aucun pistage. Le site et l'application."
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <h1>Politique de confidentialité</h1>
+    <p class="lead">
+      En bref : ce site ne vous suit pas, et l'application garde vos mots de passe sur votre téléphone.
+      <strong>Votre mot de passe principal ne quitte jamais votre appareil</strong>, et aucune donnée n'est vendue,
+      louée ni partagée.
+    </p>
+    <p class="updated">
+      Dernière mise à jour :{' '}
+      <time datetime={lastUpdated.toISOString().slice(0, 10)}>{dateFormat.format(lastUpdated)}</time>·{' '}
+      <a href={englishPolicyUrl} rel="noopener" hreflang="en" lang="en">
+        English version
+      </a>
+    </p>
+  </section>
+
+  <section class="container prose legal">
+    <h2>Responsable du traitement</h2>
+    <p>
+      SubRosa est un projet personnel et non commercial, développé et publié par {SITE.author.name}, développeur
+      indépendant. Il est le responsable du traitement des données, joignable à
+      <a href={contactMailto}>{SITE.author.email}</a>.
+    </p>
+
+    <h2>Ce site</h2>
+    <p>
+      Ce site n'utilise <strong>aucun cookie</strong>, aucun outil de mesure d'audience et aucun traceur publicitaire.
+      Les polices et les images sont hébergées sur le site lui-même : votre navigation n'est transmise à aucun service
+      tiers. C'est pourquoi aucun bandeau de consentement ne vous est demandé.
+    </p>
+    <p>
+      Comme tout serveur web, le serveur conserve temporairement des journaux techniques (adresse IP, date, page
+      demandée) à des fins de sécurité.
+    </p>
+
+    <h2>L'application, en bref</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Mot de passe principal</th>
+            <td>
+              Jamais enregistré, jamais transmis. Il ne sert qu'à chiffrer et déchiffrer votre coffre, sur votre
+              appareil.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Votre coffre (comptes, mots de passe, notes)</th>
+            <td>
+              Un fichier KeePass chiffré (.kdbx) dans le stockage privé de l'application, exclu des sauvegardes Android.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Compte et synchronisation</th>
+            <td>
+              <strong>Facultatifs.</strong> Sans compte, l'application ne se connecte à aucun serveur, sauf aux sites de
+              vos comptes si vous activez leurs icônes.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Avec un compte</th>
+            <td>
+              Votre adresse email sert à vous connecter ; le serveur de synchronisation reçoit
+              <strong>uniquement votre coffre enfermé dans une enveloppe chiffrée sur votre appareil</strong>, qu'il ne
+              peut pas lire.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Icônes des sites</th>
+            <td>
+              <strong>Facultatives, désactivées par défaut.</strong> Activées, l'application demande l'icône de chaque
+              site directement à ce site, sans aucun serveur intermédiaire.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Pistage, publicité, statistiques</th>
+            <td>Aucun. Aucun SDK tiers, aucun rapport de plantage, aucun journal en version publiée.</td>
+          </tr>
+          <tr>
+            <th scope="row">Vente ou partage de données</th>
+            <td>Jamais.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Données traitées sur votre téléphone</h2>
+    <p>Tout ce qui suit reste sur votre appareil et n'est envoyé nulle part, sauf la synchronisation facultative.</p>
+    <ul>
+      <li>
+        <strong>Le coffre.</strong> Vos comptes (identifiant, mot de passe, site, notes, champs supplémentaires,
+        historique des modifications) sont enregistrés dans un fichier au format KeePass 4, chiffré avec AES-256 (ou
+        ChaCha20) à partir d'une clé dérivée de votre mot de passe principal (Argon2id par défaut). Le fichier est rangé
+        dans le stockage privé de l'application : les autres applications ne peuvent pas le lire, et il est exclu des
+        sauvegardes Android et des transferts entre appareils. Sur ordinateur, vous pouvez aussi utiliser un fichier
+        KeePass à l'emplacement de votre choix.
+      </li>
+      <li>
+        <strong>Le mot de passe principal.</strong> Il n'est jamais enregistré. Il reste en mémoire le temps que le
+        coffre est déverrouillé, et la clé qui en est dérivée est effacée (remplie de zéros) au verrouillage.
+      </li>
+      <li>
+        <strong>La clé biométrique (facultative).</strong> Si vous activez le déverrouillage biométrique, la clé du
+        coffre est enregistrée chiffrée par une clé du Keystore Android, utilisable seulement après une empreinte ou une
+        reconnaissance faciale réussie. Elle est supprimée quand vous désactivez l'option, et devient inutilisable si
+        les empreintes enregistrées sur l'appareil changent.
+      </li>
+      <li>
+        <strong>Les préférences.</strong> Thème, affichage des icônes des sites, délais de verrouillage, délai
+        d'effacement du presse-papiers, options du générateur de mots de passe, état de la synchronisation (identifiant
+        et version du coffre sur le serveur, date de la dernière synchronisation). Aucune de ces valeurs n'est un
+        secret.
+      </li>
+      <li>
+        <strong>Le compte (facultatif).</strong> Votre adresse email, le jeton de session et, le temps d'une connexion,
+        le jeton du code de connexion sont gardés dans le stockage sécurisé de la plateforme (Keystore Android). Un code
+        de connexion non confirmé est oublié au démarrage suivant.
+      </li>
+      <li>
+        <strong>Les icônes des sites (facultatives).</strong> Si vous les activez, les icônes téléchargées sont gardées
+        dans le cache de l'application, chiffrées (AES-256-GCM) avec une clé aléatoire rangée dans le stockage sécurisé
+        de la plateforme. Le nom de chaque fichier est une empreinte du site : sans cette clé, le cache ne révèle pas
+        quels sites vous utilisez. Les icônes ne sont jamais écrites dans votre coffre.
+      </li>
+      <li>
+        <strong>Le presse-papiers.</strong> Un mot de passe copié est marqué comme sensible (sur Android 13 et plus, il
+        n'apparaît pas dans l'aperçu du presse-papiers), puis effacé après le délai que vous avez choisi.
+      </li>
+      <li>
+        <strong>Le remplissage automatique (facultatif).</strong> Si vous choisissez SubRosa comme service de
+        remplissage automatique, Android lui indique l'application ou le site du formulaire à remplir. SubRosa s'en sert
+        uniquement pour vous proposer les comptes correspondants, après déverrouillage. Les identifiants saisis dans une
+        autre application peuvent vous être proposés à l'enregistrement, et ne sont gardés que si vous l'acceptez. Rien
+        de tout cela ne quitte l'appareil.
+      </li>
+      <li>
+        <strong>L'écran.</strong> Par défaut, les captures d'écran sont interdites et l'application est masquée dans la
+        liste des applications récentes (désactivable).
+      </li>
+      <li>
+        <strong>Les journaux.</strong> La version publiée de l'application n'écrit rien dans le journal système.
+      </li>
+    </ul>
+
+    <h2>Données envoyées à des serveurs (compte facultatif)</h2>
+    <p>
+      L'application ne se connecte à aucun serveur tant que vous ne créez pas de compte. Si vous le faites, deux
+      serveurs interviennent, toujours en HTTPS : une version publiée de l'application refuse de démarrer avec une
+      adresse non chiffrée. Ils sont exploités par l'auteur de l'application.
+    </p>
+    <ul>
+      <li>
+        <strong>FlorAccess</strong>, le serveur d'authentification (<code>api.floraccess.florobart.fr</code>), reçoit
+        votre <strong>adresse email</strong> pour vous envoyer un code de connexion, puis délivre un jeton de session.
+        C'est la seule donnée personnelle transmise.
+      </li>
+      <li>
+        <strong>SubRosa API</strong>, le serveur de synchronisation (<code>api.subrosa.florobart.fr</code>), reçoit
+        <strong>votre coffre enfermé dans une enveloppe chiffrée sur votre appareil</strong> : avant l'envoi,
+        l'application ajoute autour du fichier KeePass une seconde couche de chiffrement (AES-256-GCM, clé dérivée de
+        votre mot de passe principal). Le serveur ne voit ni le fichier, ni son en-tête, ni sa taille exacte, arrondie à
+        64 Kio.
+      </li>
+    </ul>
+    <p>
+      Pour chaque coffre, le serveur de synchronisation enregistre votre identifiant d'utilisateur FlorAccess (un
+      numéro), le nom du fichier (par défaut <code>subrosa_keepass_&lt;date de création&gt;.kdbx</code>), les octets de
+      l'enveloppe, leur taille et leur empreinte SHA-256, un numéro de version, et les dates de création et de
+      modification. Il ne garde que la dernière version envoyée.
+    </p>
+    <p>
+      Le serveur{' '}
+      <strong>ne connaît ni votre mot de passe principal, ni la clé de chiffrement, ni le contenu du coffre</strong> :
+      il ne peut pas le lire, et une fuite de sa base de données ne livrerait que des enveloppes chiffrées, que seul
+      votre mot de passe principal ouvre. Choisissez-le solide.
+    </p>
+    <p>
+      Son journal d'accès enregistre chaque requête avec au plus votre identifiant d'utilisateur, jamais votre email ;
+      votre adresse IP sert à limiter le nombre de requêtes. Quand la synchronisation est activée, l'application demande
+      aussi au serveur la version du coffre à chaque ouverture et à chaque retour dans l'application : le serveur voit
+      donc à quels moments vous l'utilisez, jamais ce que vous y faites.
+    </p>
+    <p>
+      Aucune autre destination : en dehors de ces deux serveurs et, si vous activez leurs icônes, des sites de vos
+      comptes, l'application n'appelle aucun autre service.
+    </p>
+
+    <h2 id="icones-des-sites">Icônes des sites (facultatives)</h2>
+    <p>
+      L'application peut afficher l'icône du site de chaque compte à la place de sa première lettre. Cette option est
+      <strong>désactivée par défaut</strong> : l'application vous la propose une fois, et vous pouvez la changer à tout
+      moment dans <em>Paramètres &gt; Icônes des sites</em>. Quand elle est activée :
+    </p>
+    <ul>
+      <li>
+        Pour chaque compte dont l'adresse (ou, à défaut, le titre ou l'application Android) désigne un site public,
+        l'application demande <strong>directement à ce site</strong>, en HTTPS, sa page d'accueil puis son icône, comme
+        le fait un navigateur. Aucun serveur de SubRosa ni aucun service d'icônes tiers n'intervient.
+      </li>
+      <li>
+        Le site voit ce que voit n'importe quel visiteur : votre adresse IP, l'heure de la demande et une identité de
+        navigateur générique, sans cookie ni compte. Il peut en déduire que quelqu'un, depuis votre adresse IP, a
+        probablement un compte chez lui. Comme pour toute connexion, votre fournisseur d'accès ou de DNS voit le nom du
+        site.
+      </li>
+      <li>
+        <strong>Rien du coffre n'est envoyé</strong> : ni identifiant, ni mot de passe, ni adresse complète du compte,
+        seulement le nom du site nécessaire pour le joindre.
+      </li>
+      <li>
+        L'application ne contacte jamais une adresse IP, <code>localhost</code> ou un nom de réseau local, comme
+        <code>.local</code>, <code>.lan</code> ou <code>.home.arpa</code>. Elle ne suit les redirections que vers
+        d'autres sites publics en HTTPS.
+      </li>
+      <li>
+        Chaque site n'est redemandé qu'au bout de 60 jours (14 jours s'il n'avait pas d'icône, 1 jour s'il était
+        injoignable).
+      </li>
+    </ul>
+    <p>Désactiver l'option efface aussitôt toutes les icônes gardées, et leur clé.</p>
+
+    <h2>Où sont hébergées vos données</h2>
+    <p>
+      Le site et les serveurs de synchronisation et d'authentification sont hébergés <strong>en France</strong>, chez
+      {SITE.host.name} ({SITE.host.address}). Votre coffre, lui, reste avant tout sur votre téléphone.
+    </p>
+
+    <h2>Qui peut accéder à vos données</h2>
+    <p>Seul {SITE.author.name} administre le service. Des prestataires interviennent techniquement :</p>
+    <ul>
+      <li>
+        <strong>{SITE.host.name}</strong>, l'hébergeur des serveurs, en France.
+      </li>
+      <li>
+        <strong>Google</strong>, pour l'envoi des emails contenant votre code de connexion, depuis une adresse Gmail.
+        Votre adresse email et le contenu de ces messages transitent donc par Google LLC, société établie aux
+        États-Unis. Ce transfert est encadré par le cadre de protection des données UE–États-Unis (Data Privacy
+        Framework), reconnu par la Commission européenne comme offrant un niveau de protection adéquat.
+      </li>
+    </ul>
+    <p>Aucun d'eux ne peut lire votre coffre : il n'arrive sur le serveur que chiffré, dans son enveloppe.</p>
+
+    <h2>Durées de conservation</h2>
+    <ul>
+      <li>
+        <strong>Sur votre téléphone</strong> : tant que vous n'avez pas supprimé le coffre ou désinstallé l'application.
+        La session du compte dure jusqu'à la déconnexion ou l'expiration du jeton.
+      </li>
+      <li>
+        <strong>Icônes des sites</strong> : dans le cache de l'application, redemandées au plus tard après 60 jours, et
+        effacées dès que vous désactivez l'option (le système peut aussi vider ce cache pour libérer de l'espace).
+      </li>
+      <li>
+        <strong>Sur le serveur de synchronisation</strong> : un coffre est conservé tant que vous ne le supprimez pas.
+        Un coffre supprimé est effacé <strong>immédiatement et définitivement</strong> : le serveur n'en garde aucune
+        copie, et il ne peut pas être restauré.
+      </li>
+      <li>
+        <strong>Sur FlorAccess</strong> : votre adresse email est conservée tant que votre compte existe.
+      </li>
+    </ul>
+
+    <h2 id="suppression-compte">Supprimer vos données et votre compte</h2>
+    <ul>
+      <li>
+        <strong>Supprimer votre compte</strong> : dans l'application,{' '}
+        <em>Paramètres &gt; Compte et synchronisation &gt; Supprimer mon compte</em> (le mot de passe principal du
+        coffre ouvert est demandé). Tous vos coffres sont d'abord effacés du serveur de synchronisation, immédiatement
+        et définitivement, puis votre compte FlorAccess est supprimé. Les coffres de votre téléphone ne sont pas
+        touchés. Vous pouvez aussi écrire à<a href={accountDeletionMailto}>{SITE.author.email}</a> depuis l'adresse
+        email de votre compte.
+      </li>
+      <li>
+        <strong>Supprimer un coffre du serveur</strong> :{' '}
+        <em>Paramètres &gt; Compte et synchronisation &gt; Coffres sur le serveur</em>, menu du coffre,{' '}
+        <em>Supprimer du serveur</em> (le coffre doit être déverrouillé). Le fichier du téléphone n'est pas touché.
+      </li>
+      <li>
+        <strong>Se déconnecter</strong> : <em>Paramètres &gt; Compte et synchronisation &gt; Se déconnecter</em>. Le
+        jeton de session est supprimé du téléphone et la synchronisation s'arrête ; le coffre reste sur le téléphone.
+      </li>
+      <li>
+        <strong>Effacer les icônes des sites</strong> : <em>Paramètres &gt; Icônes des sites</em>, désactiver l'option.
+      </li>
+      <li>
+        <strong>Supprimer le coffre du téléphone</strong> :{' '}
+        <em>Paramètres &gt; Fichier KeePass &gt; Supprimer le coffre de cet appareil</em>. C'est irréversible : exportez
+        une copie avant, si besoin.
+      </li>
+      <li>
+        <strong>Désinstaller l'application</strong> supprime tout ce qu'elle gardait sur le téléphone : le coffre, les
+        préférences, les icônes des sites, la clé biométrique et les jetons. Les sauvegardes Android étant désactivées,
+        il n'en reste aucune copie dans le cloud.
+      </li>
+    </ul>
+
+    <h2>Permissions Android</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Permission ou service</th>
+            <th scope="col">Pourquoi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Internet</th>
+            <td>
+              Uniquement pour la connexion au compte, la synchronisation et les icônes des sites, tous facultatifs.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Biométrie</th>
+            <td>Déverrouillage biométrique facultatif.</td>
+          </tr>
+          <tr>
+            <th scope="row">Service de remplissage automatique</th>
+            <td>Facultatif, activé par vous dans les réglages Android.</td>
+          </tr>
+          <tr>
+            <th scope="row">Accès aux fichiers</th>
+            <td>
+              Aucune permission de stockage : l'import et l'export d'un fichier passent par le sélecteur de fichiers du
+              système, pour le seul fichier que vous choisissez.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Ce que l'application ne fait pas</h2>
+    <ul>
+      <li>Aucune mesure d'audience, aucune publicité, aucun rapport de plantage, aucun SDK tiers.</li>
+      <li>Aucune donnée vendue, louée ni partagée avec des tiers.</li>
+      <li>Aucun accès aux contacts, à la position, à l'appareil photo, au micro ou aux SMS.</li>
+      <li>Aucune connexion réseau sans compte, sauf vers les sites de vos comptes si vous activez leurs icônes.</li>
+    </ul>
+
+    <h2>Enfants</h2>
+    <p>SubRosa ne s'adresse pas aux enfants et ne collecte sciemment aucune donnée les concernant.</p>
+
+    <h2>Vos droits</h2>
+    <p>
+      Conformément au RGPD, vous pouvez à tout moment accéder à vos données, les rectifier, les supprimer, en demander
+      la portabilité, vous opposer à leur traitement ou en demander la limitation. Écrivez à
+      <a href={contactMailto}>{SITE.author.email}</a> : une réponse vous est apportée dans un délai d'un mois au
+      maximum. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la
+      <a href="https://www.cnil.fr/" rel="noopener">
+        CNIL
+      </a>
+      .
+    </p>
+
+    <h2>Modifications et transparence</h2>
+    <p>
+      Cette politique est aussi publiée avec le code source de l'application. Toute modification est publiée aux deux
+      endroits, avec sa date de mise à jour. Le code de l'application, de son serveur et de ce site est public : vous
+      pouvez vérifier vous-même comment vos données sont traitées sur
+      <a href={SITE.github.app} rel="noopener">
+        GitHub
+      </a>
+      .
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .updated {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .legal {
+    padding-bottom: 80px;
+  }
+  .legal .table-wrap {
+    margin-bottom: 1.5rem;
+  }
+</style>

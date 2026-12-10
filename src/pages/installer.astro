@@ -1,0 +1,350 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+import { breadcrumbs } from '../lib/schema';
+
+const crumbs = [{ name: 'Installer', path: '/installer/' }];
+const isOnFdroid = SITE.android.fdroid.isPublished;
+
+const howTo = {
+  '@type': 'HowTo',
+  name: 'Installer SubRosa sur un téléphone Android',
+  description:
+    'Installer gratuitement le gestionnaire de mots de passe SubRosa sur Android 10 ou plus récent, depuis l’APK publié sur GitHub, puis créer son coffre.',
+  totalTime: 'PT2M',
+  estimatedCost: { '@type': 'MonetaryAmount', currency: 'EUR', value: '0' },
+  tool: [{ '@type': 'HowToTool', name: 'Un téléphone Android 10 ou plus récent' }],
+  step: [
+    {
+      '@type': 'HowToStep',
+      name: 'Télécharger l’APK',
+      text: `Sur le téléphone, ouvrez ${SITE.android.apk} et téléchargez le fichier .apk de la dernière version.`,
+      url: new URL('/installer/#android', Astro.site).href,
+    },
+    {
+      '@type': 'HowToStep',
+      name: 'Installer',
+      text: 'Ouvrez le fichier téléchargé, autorisez au besoin votre navigateur à installer des applications, puis touchez Installer.',
+    },
+    {
+      '@type': 'HowToStep',
+      name: 'Créer son coffre',
+      text: 'Ouvrez SubRosa, touchez « Créer mon coffre » et choisissez votre mot de passe principal.',
+      url: new URL('/installer/#premiers-pas', Astro.site).href,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Installer SubRosa sur Android"
+  description="Installer gratuitement SubRosa, le gestionnaire de mots de passe compatible KeePass, sur Android 10 ou plus récent : APK sur GitHub, bientôt F-Droid, premiers pas et remplissage automatique."
+  schema={[howTo, breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">Installer</p>
+    <h1>Installer SubRosa sur Android</h1>
+    <p class="lead">
+      SubRosa est gratuit et fonctionne sur <strong>Android 10 ou plus récent</strong>. L'installation prend une minute,
+      et aucun compte n'est nécessaire pour commencer.
+    </p>
+
+    <div class="card quick">
+      <div>
+        <h2>Le plus simple : l'APK</h2>
+        <p>La dernière version, signée par son auteur, directement depuis GitHub.</p>
+      </div>
+      <a class="button button-primary" href={SITE.android.apk} rel="noopener">
+        <Icon name="download" size={18} /> Télécharger l'APK
+      </a>
+    </div>
+  </section>
+
+  <div class="container steps-wrap">
+    <section id="android" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="download" />
+        </span>
+        <h2>1. Installer l'APK</h2>
+      </header>
+      <ol>
+        <li>
+          Sur votre téléphone, ouvrez la{' '}
+          <a href={SITE.android.apk} rel="noopener">
+            dernière version sur GitHub
+          </a>{' '}
+          et téléchargez le fichier <code>.apk</code>, dans la partie « Assets ».
+        </li>
+        <li>
+          Ouvrez le fichier téléchargé. Si Android le demande, autorisez votre navigateur à installer des applications.
+        </li>
+        <li>
+          Touchez <strong>Installer</strong> : l'icône SubRosa, une rose sur un écusson, apparaît avec vos autres
+          applications.
+        </li>
+      </ol>
+      <p class="tip">
+        Pour une mise à jour, faites de même avec la nouvelle version : elle s'installe par-dessus la précédente, et
+        votre coffre est conservé.
+      </p>
+    </section>
+
+    <section id="f-droid" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="package-open" />
+        </span>
+        <h2>2. F-Droid {!isOnFdroid && <span class="soon-badge">Bientôt</span>}</h2>
+      </header>
+      <p>
+        F-Droid est le magasin d'applications libres pour Android : il recompile chaque application depuis son code
+        source, et installe les mises à jour pour vous. F-Droid y publie le même APK que GitHub, signé avec la même clé
+        : vous pourrez passer de l'un à l'autre sans réinstaller, ni perdre votre coffre.
+      </p>
+      {isOnFdroid ? (
+        <a class="button button-ghost" href={SITE.android.fdroid.url} rel="noopener">
+          Voir SubRosa sur F-Droid
+        </a>
+      ) : (
+        <p>SubRosa y arrive bientôt. En attendant, installez l'APK : rien ne sera à refaire.</p>
+      )}
+    </section>
+
+    <section id="premiers-pas" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="key-round" />
+        </span>
+        <h2>3. Premiers pas</h2>
+      </header>
+      <ol>
+        <li>
+          Ouvrez SubRosa et touchez <strong>« Créer mon coffre »</strong>. Vous avez déjà un fichier KeePass ? Touchez
+          plutôt « Ouvrir un fichier KeePass existant ».
+        </li>
+        <li>
+          Choisissez votre <strong>mot de passe principal</strong>. Écrivez-le sur papier et rangez-le en lieu sûr :
+          sans lui, personne ne peut ouvrir le coffre, pas même l'auteur de SubRosa.
+        </li>
+        <li>
+          Touchez <strong>+</strong> pour ajouter votre premier compte, ou un dossier pour les ranger.
+        </li>
+        <li>
+          Si vous le souhaitez, activez le déverrouillage par empreinte dans
+          <strong>Paramètres &gt; Sécurité &gt; Déverrouillage biométrique</strong>.
+        </li>
+      </ol>
+      <p class="tip">
+        Besoin d'aide pour le choisir ? Lisez le guide
+        <a href="/guides/mot-de-passe-principal-solide/">Choisir un mot de passe principal solide</a>.
+      </p>
+    </section>
+
+    <section id="remplissage-automatique" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="form-input" />
+        </span>
+        <h2>4. Activer le remplissage automatique</h2>
+      </header>
+      <ol>
+        <li>
+          Ouvrez <strong>Paramètres &gt; Remplissage automatique</strong>, puis « Activer dans les réglages Android ».
+        </li>
+        <li>Choisissez SubRosa comme service de remplissage automatique.</li>
+        <li>
+          Sur un formulaire de connexion, touchez <strong>« Remplir avec SubRosa »</strong> et déverrouillez le coffre.
+        </li>
+      </ol>
+      <p class="tip">
+        Par prudence, SubRosa signale les sites qu'Android n'a pas pu vérifier, et les navigateurs dont il ne connaît
+        pas la signature, par exemple un navigateur installé depuis F-Droid. « Faire confiance à ce navigateur » le
+        retient une fois pour toutes.
+      </p>
+    </section>
+
+    <section id="synchronisation" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="refresh-cw" />
+        </span>
+        <h2>5. Synchroniser vos appareils (facultatif)</h2>
+      </header>
+      <p>
+        La synchronisation vous est proposée une seule fois, par une carte en haut de la liste des comptes. Vous la
+        retrouvez ensuite dans <strong>Paramètres &gt; Compte et synchronisation</strong>.
+      </p>
+      <ol>
+        <li>
+          Touchez <strong>« Activer »</strong>, puis connectez-vous avec votre adresse email et le code reçu.
+        </li>
+        <li>Votre coffre est envoyé, enfermé dans une enveloppe chiffrée sur votre téléphone.</li>
+        <li>
+          Sur un autre appareil, touchez « Récupérer mon coffre depuis mon compte », ou ouvrez
+          <strong>Compte et synchronisation &gt; Coffres sur le serveur &gt; Utiliser sur cet appareil</strong>, puis
+          saisissez votre mot de passe principal.
+        </li>
+      </ol>
+    </section>
+
+    <section id="ordinateur" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="monitor" />
+        </span>
+        <h2>Et sur ordinateur ?</h2>
+      </header>
+      <p>
+        SubRosa est d'abord une application Android, mais votre coffre est un fichier KeePass standard : il s'ouvre avec
+        <a href="https://keepassxc.org/" rel="noopener">
+          KeePassXC
+        </a>
+        , sur Windows, macOS et Linux.
+      </p>
+      <ol>
+        <li>
+          Dans SubRosa, ouvrez <strong>Paramètres &gt; Fichier KeePass &gt; Exporter une copie du fichier</strong>.
+        </li>
+        <li>Copiez ce fichier sur votre ordinateur, puis ouvrez-le avec KeePassXC et votre mot de passe principal.</li>
+      </ol>
+      <p class="tip">
+        Une copie exportée vit sa propre vie : ce que vous y changez ne revient pas tout seul dans votre téléphone. Les
+        plus curieux peuvent aussi compiler SubRosa pour Linux ou Windows à partir de son
+        <a href={SITE.github.app} rel="noopener">
+          code source
+        </a>
+        .
+      </p>
+    </section>
+
+    <section id="auto-hebergement" class="block">
+      <header>
+        <span class="icon-chip">
+          <Icon name="server" />
+        </span>
+        <h2>Pour les experts : héberger la synchronisation soi-même</h2>
+      </header>
+      <p>
+        Tout SubRosa est libre (GPL-3.0). Le serveur de synchronisation et sa base de données se lancent avec Docker
+        Compose grâce au dépôt « wrapper », et la connexion passe par FlorAccess, le service d'authentification du même
+        auteur. L'application se compile ensuite avec l'adresse de votre serveur.
+      </p>
+      <ul class="links">
+        <li>
+          <a href={SITE.github.app} rel="noopener">
+            Application (Flutter : Android, Linux et Windows)
+          </a>
+        </li>
+        <li>
+          <a href={SITE.github.server} rel="noopener">
+            Serveur de synchronisation (Node.js, TypeScript)
+          </a>
+        </li>
+        <li>
+          <a href={SITE.github.database} rel="noopener">
+            Base de données (PostgreSQL)
+          </a>
+        </li>
+        <li>
+          <a href={SITE.github.wrapper} rel="noopener">
+            Wrapper : tout l'écosystème avec Docker Compose
+          </a>
+        </li>
+        <li>
+          <a href={SITE.github.auth} rel="noopener">
+            FlorAccess, le serveur d'authentification
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <CtaBanner
+    title="C'est installé ? Créez votre coffre."
+    text="Un mot de passe principal, votre premier compte, et vous n'aurez plus jamais à cliquer sur « mot de passe oublié »."
+    secondaryLink={{ href: '/faq/', label: 'Questions fréquentes' }}
+  />
+</BaseLayout>
+
+<style>
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin: 2rem 0 1.25rem;
+    border-color: color-mix(in srgb, var(--crimson-bright) 40%, var(--line));
+    background: linear-gradient(135deg, var(--crimson-soft), var(--surface) 70%);
+  }
+  .quick h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.25em;
+  }
+  .quick p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .quick .button {
+    white-space: normal;
+  }
+  .steps-wrap {
+    display: grid;
+    gap: clamp(40px, 6vw, 64px);
+    padding-block: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 32px);
+  }
+  .block {
+    scroll-margin-top: 90px;
+    max-width: 900px;
+  }
+  .block header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+  .block header .icon-chip {
+    margin: 0;
+    flex: none;
+  }
+  .block header h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+  }
+  .block header .soon-badge {
+    min-height: 0;
+    padding: 0.2rem 0.75rem;
+    font-family: var(--font);
+    font-size: 0.85rem;
+  }
+  .block p,
+  .block li {
+    color: var(--ink-soft);
+  }
+  ol,
+  .links {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+  }
+  ol li::marker {
+    color: var(--rose);
+    font-weight: 700;
+  }
+  .tip {
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--crimson-bright);
+    background: var(--bg-raised);
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  }
+</style>

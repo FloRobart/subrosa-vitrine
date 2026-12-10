@@ -1,0 +1,149 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { toAbsoluteUrl, breadcrumbs, person } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide, allGuides: guides } }));
+}
+
+const { guide, allGuides } = Astro.props;
+const { Content, headings } = await render(guide);
+const { title, shortTitle, description, pubDate, updatedDate } = guide.data;
+
+const WORDS_READ_PER_MINUTE = 220;
+const wordCount = (guide.body ?? '').split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(wordCount / WORDS_READ_PER_MINUTE));
+const guideUrl = toAbsoluteUrl(`/guides/${guide.id}/`, Astro.site);
+const modifiedDate = updatedDate ?? pubDate;
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+
+const crumbs = [
+  { name: 'Guides', path: '/guides/' },
+  { name: shortTitle, path: `/guides/${guide.id}/` },
+];
+
+const article = {
+  '@type': 'Article',
+  headline: title,
+  description,
+  url: guideUrl,
+  mainEntityOfPage: guideUrl,
+  image: toAbsoluteUrl('/og-image.png', Astro.site),
+  datePublished: pubDate.toISOString(),
+  dateModified: modifiedDate.toISOString(),
+  inLanguage: 'fr-FR',
+  wordCount,
+  author: person(),
+  publisher: { '@id': toAbsoluteUrl('/#organization', Astro.site) },
+  about: { '@id': toAbsoluteUrl('/#app', Astro.site) },
+};
+
+const tableOfContents = headings.filter((heading) => heading.depth === 2);
+const relatedGuides = allGuides
+  .filter((otherGuide) => otherGuide.id !== guide.id)
+  .sort((first, second) => first.data.order - second.data.order)
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={modifiedDate}
+  schema={[article, breadcrumbs(Astro.site, crumbs)]}
+>
+  <article>
+    <header class="container page-hero">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">Guide</p>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <p class="meta">
+        Par {person().name} · Mis à jour le{' '}
+        <time datetime={modifiedDate.toISOString()}>{dateFormat.format(modifiedDate)}</time>
+        {` · ${readingMinutes} min de lecture`}
+      </p>
+    </header>
+
+    <div class="container article-body">
+      <div class="prose">
+        {tableOfContents.length > 2 && (
+          <nav class="toc" aria-label="Sommaire">
+            <p>Sommaire</p>
+            <ol>
+              {tableOfContents.map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <section class="container related">
+    <h2>À lire aussi</h2>
+    <ul>
+      {relatedGuides.map((relatedGuide) => (
+        <li>
+          <a href={`/guides/${relatedGuide.id}/`}>{relatedGuide.data.title}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CtaBanner
+    title="Passez de la méthode à la pratique"
+    text="SubRosa applique ces conseils pour vous : un coffre chiffré sur votre téléphone, un mot de passe solide par site, et un seul à retenir. Gratuit, libre et sans pub."
+  />
+</BaseLayout>
+
+<style>
+  .meta {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .article-body {
+    padding-bottom: 32px;
+  }
+  .prose :global(h2) {
+    scroll-margin-top: 90px;
+  }
+  .toc {
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.4rem;
+    margin-bottom: 2rem;
+  }
+  .toc p {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .toc ol {
+    margin: 0;
+  }
+  .related {
+    padding-block: 24px;
+  }
+  .related > * {
+    max-width: 720px;
+  }
+  .related h2 {
+    font-size: 1.4rem;
+  }
+  .related ul {
+    padding-left: 1.2em;
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>

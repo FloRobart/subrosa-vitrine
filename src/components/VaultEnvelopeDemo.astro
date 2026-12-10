@@ -1,0 +1,428 @@
+---
+import Icon from './Icon.astro';
+import { fromHexadecimal, toHexadecimalPairs } from '../lib/hexadecimal';
+
+/*
+ * Interactive demonstration of the synchronisation, side by side:
+ * - on the left, the unlocked vault, on the phone of its owner;
+ * - on the right, what the synchronisation server receives: a sealed envelope.
+ * Works without JavaScript as a static picture. The script only adds the button that sends a
+ * new version, to show that every upload looks completely different to the server.
+ * The bytes follow the layout of the envelope of subrosa-app
+ * (lib/data/services/security/vault_envelope_service.dart): "SRVE", version 2, the salt of the
+ * vault (32 bytes), the nonce of AES-256-GCM (12 bytes, new for each upload), then the ciphertext.
+ */
+
+interface DemoAccount {
+  initial: string;
+  name: string;
+  userName: string;
+  /** The account changed by the button of the demonstration. */
+  isChangedByDemo?: boolean;
+}
+
+/* The demonstration accounts of the screenshots of the app */
+const accounts: DemoAccount[] = [
+  { initial: 'B', name: 'Boîte mail', userName: 'camille.martin@example.com' },
+  { initial: 'M', name: 'Ma banque', userName: '00123456', isChangedByDemo: true },
+  { initial: 'W', name: 'Wi-Fi maison', userName: 'Maison-5G' },
+];
+
+const VAULT_FILE_NAME = 'subrosa_keepass_2026-12-07_13-10-00.kdbx';
+const INITIAL_VERSION = 3;
+
+/* "SRVE" (SubRosa Vault Envelope), then the version of the envelope format */
+const HEADER = fromHexadecimal('5352564502');
+
+/* Random bytes shown before the first click: fixed, so that every build gives the same page.
+   At each upload, the script draws a new nonce and new ciphertext; the salt of the vault stays. */
+const SALT = fromHexadecimal('b2ddac8202b4fb628c2705e0f076454c5d205575e5a00cb19d5a1ecfdc37274c');
+const INITIAL_NONCE = fromHexadecimal('7dcd88f6448507a7baebe477');
+const INITIAL_CIPHERTEXT = fromHexadecimal('5c541a982f7a7dbda79fae7c7ba5b3');
+---
+
+<div data-envelope-demo>
+  <div class="demo">
+    <section class="panel" aria-labelledby="demo-device-title">
+      <p class="panel-label">
+        <Icon name="smartphone" size={16} /> Sur votre téléphone, coffre déverrouillé
+      </p>
+      <div class="screen device-screen">
+        <h3 id="demo-device-title">Mes comptes</h3>
+        <ul class="accounts">
+          {accounts.map((account) => (
+            <li class="account">
+              <span class="avatar" aria-hidden="true">
+                {account.initial}
+              </span>
+              <span class="account-text">
+                <span class="account-name">{account.name}</span>
+                <span class="account-user">{account.userName}</span>
+              </span>
+              {account.isChangedByDemo && (
+                <span class="changed" data-changed-account hidden>
+                  Modifié
+                </span>
+              )}
+              <span class="password">
+                <span aria-hidden="true">••••••••</span>
+                <span class="sr-only">mot de passe masqué</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="button button-primary button-small send-button" data-send hidden>
+          <Icon name="refresh-cw" size={16} /> Modifier « Ma banque » et synchroniser
+        </button>
+      </div>
+    </section>
+
+    <div class="transit" aria-hidden="true">
+      <span class="transit-badge">
+        <Icon name="lock" size={16} /> Chiffré sur le téléphone
+      </span>
+    </div>
+
+    <section class="panel" aria-labelledby="demo-server-title">
+      <p class="panel-label">
+        <Icon name="server" size={16} /> Ce que reçoit le serveur
+      </p>
+      <div class="screen server-screen">
+        <h3 id="demo-server-title">Une enveloppe scellée</h3>
+        <dl class="metadata">
+          <div>
+            <dt>Fichier</dt>
+            <dd class="file-name">{VAULT_FILE_NAME}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd data-version>{INITIAL_VERSION}</dd>
+          </div>
+          <div>
+            <dt>Taille</dt>
+            <dd>arrondie à 64 Kio</dd>
+          </div>
+        </dl>
+        <p class="bytes-label">Ses 64 premiers octets :</p>
+        <pre class="bytes" aria-hidden="true"><span class="bytes-header">{toHexadecimalPairs(HEADER)}</span> <span
+            class="bytes-salt">{toHexadecimalPairs(SALT)}</span> <span class="bytes-nonce" data-nonce
+            >{toHexadecimalPairs(INITIAL_NONCE)}</span> <span class="bytes-ciphertext" data-ciphertext
+            >{toHexadecimalPairs(INITIAL_CIPHERTEXT)}</span></pre>
+        <ul class="legend">
+          <li>
+            <span class="swatch swatch-header"></span> « SRVE » et la version 2 : l'en-tête
+          </li>
+          <li>
+            <span class="swatch swatch-salt"></span> Le sel du coffre : toujours le même
+          </li>
+          <li>
+            <span class="swatch swatch-nonce"></span> Le nonce : nouveau à chaque envoi
+          </li>
+          <li>
+            <span class="swatch swatch-ciphertext"></span> Le contenu chiffré (AES-256-GCM) : illisible
+          </li>
+        </ul>
+        <p class="secret">
+          <Icon name="eye-off" size={18} />
+          <span>
+            Ni vos comptes, ni vos mots de passe, ni la clé : seul votre mot de passe principal ouvre l'enveloppe.
+          </span>
+        </p>
+      </div>
+    </section>
+  </div>
+  <p class="live-note" data-live-note aria-live="polite"></p>
+</div>
+
+<script>
+  import { toHexadecimalPairs } from '../lib/hexadecimal';
+
+  const HIGHLIGHT_DURATION_MILLISECONDS = 900;
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-envelope-demo]')) {
+    setUpEnvelopeDemo(demo);
+  }
+
+  /** Shows the button of the demonstration, then sends a new version at each click. */
+  function setUpEnvelopeDemo(demo: HTMLElement) {
+    const sendButton = demo.querySelector<HTMLButtonElement>('[data-send]');
+    const nonce = demo.querySelector<HTMLElement>('[data-nonce]');
+    const ciphertext = demo.querySelector<HTMLElement>('[data-ciphertext]');
+    const version = demo.querySelector<HTMLElement>('[data-version]');
+    const changedAccount = demo.querySelector<HTMLElement>('[data-changed-account]');
+    const liveNote = demo.querySelector<HTMLElement>('[data-live-note]');
+    if (!sendButton || !nonce || !ciphertext || !version || !changedAccount || !liveNote) return;
+
+    sendButton.hidden = false;
+    sendButton.addEventListener('click', () => {
+      const nextVersion = Number(version.textContent) + 1;
+
+      version.textContent = String(nextVersion);
+      replaceWithRandomBytes(nonce);
+      replaceWithRandomBytes(ciphertext);
+      changedAccount.hidden = false;
+      highlight(version);
+      highlight(nonce);
+      highlight(ciphertext);
+      liveNote.textContent = `Version ${nextVersion} envoyée : un nouveau nonce, et un contenu chiffré entièrement différent, toujours illisible pour le serveur.`;
+    });
+  }
+
+  /** Draws as many random bytes as the element shows, like a new encryption would. */
+  function replaceWithRandomBytes(element: HTMLElement) {
+    const byteCount = (element.textContent ?? '').split(' ').length;
+    const randomBytes = crypto.getRandomValues(new Uint8Array(byteCount));
+
+    element.textContent = toHexadecimalPairs(randomBytes);
+  }
+
+  /** Briefly lights up an element that changed, unless the visitor asked for less motion. */
+  function highlight(element: HTMLElement) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    element.animate([{ backgroundColor: 'rgb(200 40 70 / 0.45)' }, { backgroundColor: 'rgb(200 40 70 / 0)' }], {
+      duration: HIGHLIGHT_DURATION_MILLISECONDS,
+      easing: 'ease-out',
+    });
+  }
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .demo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .screen {
+    border-radius: var(--radius);
+    padding: 20px;
+    min-height: 330px;
+  }
+  .screen h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.9rem;
+  }
+
+  /* The phone: the light theme of the app, with its rose tints */
+  .device-screen {
+    background: #fff8f8;
+    color: #201a1b;
+    border: 1px solid #f2dde1;
+    box-shadow: var(--shadow);
+  }
+  .accounts {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.1rem;
+    display: grid;
+    gap: 8px;
+  }
+  .account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #f2dde1;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffd9df;
+    color: #7b2940;
+    font-weight: 700;
+  }
+  .account-text {
+    display: grid;
+    min-width: 0;
+    margin-right: auto;
+  }
+  .account-name {
+    font-weight: 600;
+  }
+  .account-user {
+    font-size: 0.85rem;
+    color: #524345;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .password {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    color: #524345;
+  }
+  .changed {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #7b2940;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .send-button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  /* Between the two panels: what happens before anything leaves the phone */
+  .transit {
+    display: grid;
+    place-items: center;
+    align-self: center;
+  }
+  .transit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: var(--crimson-soft);
+    border: 1px solid color-mix(in srgb, var(--crimson-bright) 50%, transparent);
+    color: var(--rose);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .transit-badge::after {
+    content: '→';
+    margin-left: 0.15rem;
+  }
+  @media (max-width: 860px) {
+    .transit-badge::after {
+      content: '↓';
+    }
+  }
+
+  /* The server: it only holds bytes it cannot read */
+  .server-screen {
+    background: #020d1a;
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+  }
+  .metadata {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+  }
+  .metadata div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+  }
+  .metadata dt {
+    color: var(--muted);
+  }
+  .metadata dd {
+    margin: 0;
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  .file-name {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+  .bytes-label {
+    margin: 0 0 0.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  /* Eight bytes per line: each byte takes two digits and a space, 3 characters of the monospace font. */
+  .bytes {
+    box-sizing: content-box;
+    width: 24ch;
+    max-width: calc(100% - 1.8rem);
+    margin: 0 0 0.9rem;
+    padding: 0.75rem 0.9rem;
+    background: transparent;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+  }
+  .bytes span {
+    border-radius: 4px;
+  }
+
+  /* The four parts of the envelope: named by the legend, the colours only help to find them. */
+  .bytes-header,
+  .swatch-header {
+    color: var(--ink);
+    font-weight: 700;
+    --swatch-color: var(--ink);
+  }
+  .bytes-salt,
+  .swatch-salt {
+    color: var(--muted);
+    --swatch-color: var(--muted);
+  }
+  .bytes-nonce,
+  .swatch-nonce {
+    color: var(--success);
+    --swatch-color: var(--success);
+  }
+  .bytes-ciphertext,
+  .swatch-ciphertext {
+    color: var(--rose);
+    --swatch-color: var(--rose);
+  }
+  .legend {
+    display: grid;
+    gap: 0.2rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.3rem;
+    border-radius: 2px;
+    background: var(--swatch-color);
+  }
+  .secret {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .secret :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--rose);
+  }
+
+  .live-note {
+    min-height: 1.7em;
+    margin: 1rem 0 0;
+    text-align: center;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+</style>

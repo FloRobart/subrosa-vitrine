@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import Icon from '../../components/Icon.astro';
+import { toAbsoluteUrl, breadcrumbs } from '../../lib/schema';
+
+const guides = (await getCollection('guides')).sort((first, second) => first.data.order - second.data.order);
+const crumbs = [{ name: 'Guides', path: '/guides/' }];
+
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Guides pour protéger ses mots de passe',
+  itemListElement: guides.map((guide, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: toAbsoluteUrl(`/guides/${guide.id}/`, Astro.site),
+    name: guide.data.title,
+  })),
+};
+---
+
+<BaseLayout
+  title="Guides pour protéger ses mots de passe"
+  description="Guides gratuits et sans jargon : choisir un mot de passe principal solide, comprendre KeePass, passer à un gestionnaire de mots de passe, synchroniser ses appareils sans rien dévoiler."
+  schema={[itemList, breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">Guides</p>
+    <h1>
+      Vos mots de passe, <em>sans jargon</em>
+    </h1>
+    <p class="lead">
+      Des guides courts et concrets pour protéger vos comptes, même si vous n'y connaissez rien en informatique.
+      Gratuits, comme SubRosa.
+    </p>
+  </section>
+
+  <section class="container guide-list">
+    {guides.map((guide) => (
+      <a class="card card-link guide" href={`/guides/${guide.id}/`}>
+        <span class="icon-chip">
+          <Icon name="book-open" />
+        </span>
+        <div>
+          <h2>{guide.data.title}</h2>
+          <p>{guide.data.description}</p>
+          <span class="read-more">
+            Lire le guide <Icon name="arrow-right" size={16} />
+          </span>
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  .guide-list {
+    display: grid;
+    gap: 16px;
+    max-width: 900px;
+  }
+  .guide {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 520px) {
+    .guide {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+  .guide .icon-chip {
+    margin: 0;
+  }
+  @media (max-width: 520px) {
+    .guide .icon-chip {
+      margin-bottom: 1rem;
+    }
+  }
+  .guide h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.35em;
+  }
+  .guide p {
+    margin-bottom: 0.6rem;
+  }
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    color: var(--rose);
+  }
+</style>
