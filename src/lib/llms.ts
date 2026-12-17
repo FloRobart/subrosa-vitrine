@@ -27,7 +27,7 @@ export async function buildLlms(site: URL | undefined, isFullVersion: boolean) {
     fdroid.isPublished ? `- F-Droid : ${fdroid.url}` : `- F-Droid : publication prévue, pas encore disponible`,
     `- Identifiant Android : ${SITE.android.applicationId}`,
     `- Format du coffre : KeePass 4 (.kdbx), lisible aussi par KeePassDX, KeePassXC et KeePass`,
-    `- Chiffrement : AES-256 ou ChaCha20, clé dérivée du mot de passe principal par Argon2id (64 Mio, 3 itérations par défaut)`,
+    `- Chiffrement : AES-256 ou ChaCha20, clé dérivée du mot de passe principal par Argon2id (64 Mio, 10 itérations par défaut)`,
     `- Mot de passe principal : jamais enregistré, jamais transmis, impossible à récupérer en cas d'oubli`,
     `- Compte : optionnel, connexion par code reçu par email (FlorAccess), seulement pour la synchronisation`,
     `- Synchronisation : le fichier est enfermé dans une enveloppe chiffrée sur l'appareil (AES-256-GCM) avant l'envoi ; le serveur ne connaît ni le mot de passe principal, ni le contenu, ni la taille exacte`,

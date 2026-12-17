@@ -25,7 +25,7 @@ Un fichier KeePass contient deux parties :
 
 Trois mécanismes travaillent ensemble.
 
-**La dérivation de clé.** Votre mot de passe principal n'est pas utilisé tel quel : il est transformé en clé par une fonction volontairement lente. Avec **Argon2id**, la méthode recommandée aujourd'hui, chaque essai demande aussi beaucoup de mémoire : SubRosa règle par défaut 64 Mio et 3 passes. Pour vous, l'ouverture prend une fraction de seconde. Pour un voleur qui essaie des milliards de mots de passe, chaque essai devient coûteux.
+**La dérivation de clé.** Votre mot de passe principal n'est pas utilisé tel quel : il est transformé en clé par une fonction volontairement lente. Avec **Argon2id**, la méthode recommandée aujourd'hui, chaque essai demande aussi beaucoup de mémoire : SubRosa règle par défaut 64 Mio et 10 passes. Pour vous, l'ouverture ne prend que quelques instants. Pour un voleur qui essaie des milliards de mots de passe, chaque essai devient coûteux.
 
 **Le chiffrement.** La clé obtenue chiffre le contenu avec **AES-256** ou **ChaCha20**, deux algorithmes standards, utilisés partout dans le monde et étudiés depuis des années.
 
