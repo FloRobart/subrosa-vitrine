@@ -18,7 +18,7 @@ Votre coffre SubRosa est déjà un fichier KeePass chiffré. Mais un fichier Kee
 
 Avant chaque envoi, SubRosa enferme le fichier de votre coffre dans une **enveloppe**, chiffrée sur votre téléphone :
 
-- **Une seconde couche de chiffrement**, AES-256-GCM, avec une clé dérivée de votre mot de passe principal par Argon2id (64 Mio, 3 passes). Le serveur ne voit plus l'en-tête KeePass.
+- **Une seconde couche de chiffrement**, AES-256-GCM, avec une clé dérivée de votre mot de passe principal par Argon2id (64 Mio, 10 passes). Le serveur ne voit plus l'en-tête KeePass.
 - **Un nonce aléatoire à chaque envoi** : deux envois du même coffre ne se ressemblent jamais. Le serveur ne peut pas comparer deux versions pour deviner ce qui a changé.
 - **Une taille arrondie au multiple de 64 Kio supérieur** : le serveur ne connaît la taille de votre coffre qu'à 64 Kio près, et ne peut pas en déduire le nombre de vos comptes.
 - **Un numéro de version scellé dans l'enveloppe** : un serveur malveillant ne peut pas vous faire passer une ancienne version de votre coffre pour la dernière.
