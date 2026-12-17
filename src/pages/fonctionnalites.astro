@@ -231,7 +231,7 @@ const securityDetails = [
   {
     subject: 'Mot de passe principal',
     protection:
-      'Jamais enregistré. Clé dérivée par Argon2id (64 Mio, 3 itérations, parallélisme 2). Au moins 8 caractères, et refusé s’il se devine en moins de 10⁸ essais.',
+      'Jamais enregistré. Clé dérivée par Argon2id (64 Mio, 10 itérations, parallélisme 2). Au moins 8 caractères, et refusé s’il se devine en moins de 10⁸ essais.',
   },
   {
     subject: 'Mémoire',
@@ -260,7 +260,7 @@ const securityDetails = [
   {
     subject: 'Synchronisation',
     protection:
-      'Enveloppe AES-256-GCM chiffrée sur l’appareil, clé dérivée par Argon2id (64 Mio, 3 itérations), nonce aléatoire à chaque envoi, taille arrondie à 64 Kio, version scellée dans l’enveloppe. Connexions en HTTPS uniquement.',
+      'Enveloppe AES-256-GCM chiffrée sur l’appareil, clé dérivée par Argon2id (64 Mio, 10 itérations), nonce aléatoire à chaque envoi, taille arrondie à 64 Kio, version scellée dans l’enveloppe. Connexions en HTTPS uniquement.',
   },
   {
     subject: 'Journaux et pistage',
