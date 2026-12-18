@@ -14,7 +14,7 @@ const accountDeletionMailto = `${contactMailto}?subject=Suppression%20de%20mon%2
 const englishPolicyUrl = `${SITE.github.app}/blob/main/PRIVACY_POLICY.en.md`;
 
 /* Update this date whenever the content of the policy changes. */
-const lastUpdated = new Date('2026-12-10');
+const lastUpdated = new Date('2026-12-18');
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 ---
 
@@ -91,6 +91,14 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
             </td>
           </tr>
           <tr>
+            <th scope="row">Version web</th>
+            <td>
+              <strong>Compte obligatoire.</strong> Le coffre est téléchargé chiffré depuis le serveur et ouvert dans le
+              navigateur, qui n'en garde aucune copie. Le jeton de session et votre adresse email restent dans le
+              navigateur.
+            </td>
+          </tr>
+          <tr>
             <th scope="row">Icônes des sites</th>
             <td>
               <strong>Facultatives, désactivées par défaut.</strong> Activées, l'application demande l'icône de chaque
@@ -110,7 +118,10 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
     </div>
 
     <h2>Données traitées sur votre téléphone</h2>
-    <p>Tout ce qui suit reste sur votre appareil et n'est envoyé nulle part, sauf la synchronisation facultative.</p>
+    <p>
+      Tout ce qui suit reste sur votre appareil et n'est envoyé nulle part, sauf la synchronisation facultative. La
+      version web, dans un navigateur, fonctionne autrement : voir <a href="#version-web">Version web</a>.
+    </p>
     <ul>
       <li>
         <strong>Le coffre.</strong> Vos comptes (identifiant, mot de passe, site, notes, champs supplémentaires,
@@ -169,9 +180,9 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
     <h2>Données envoyées à des serveurs (compte facultatif)</h2>
     <p>
-      L'application ne se connecte à aucun serveur tant que vous ne créez pas de compte. Si vous le faites, deux
-      serveurs interviennent, toujours en HTTPS : une version publiée de l'application refuse de démarrer avec une
-      adresse non chiffrée. Ils sont exploités par l'auteur de l'application.
+      L'application ne se connecte à aucun serveur tant que vous ne créez pas de compte (la version web, elle, en
+      demande un). Si vous le faites, deux serveurs interviennent, toujours en HTTPS : une version publiée de
+      l'application refuse de démarrer avec une adresse non chiffrée. Ils sont exploités par l'auteur de l'application.
     </p>
     <ul>
       <li>
@@ -206,8 +217,8 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
       donc à quels moments vous l'utilisez, jamais ce que vous y faites.
     </p>
     <p>
-      Aucune autre destination : en dehors de ces deux serveurs et, si vous activez leurs icônes, des sites de vos
-      comptes, l'application n'appelle aucun autre service.
+      Aucune autre destination : en dehors de ces deux serveurs, du serveur qui livre la version web et, si vous activez
+      leurs icônes, des sites de vos comptes, l'application n'appelle aucun autre service.
     </p>
 
     <h2 id="icones-des-sites">Icônes des sites (facultatives)</h2>
@@ -244,10 +255,52 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
     </ul>
     <p>Désactiver l'option efface aussitôt toutes les icônes gardées, et leur clé.</p>
 
+    <h2 id="version-web">Version web</h2>
+    <p>
+      La version web (<code>app.subrosa.florobart.fr</code>) est la même application, ouverte dans un navigateur. Elle
+      demande un compte : elle ne fonctionne qu'avec la synchronisation.
+    </p>
+    <ul>
+      <li>
+        <strong>Le coffre n'est jamais enregistré dans le navigateur.</strong> Il est téléchargé depuis le serveur de
+        synchronisation dans son enveloppe chiffrée, puis ouvert dans la page avec votre mot de passe principal. Chaque
+        modification est renvoyée aussitôt au serveur, chiffrée de la même façon. Le coffre ne reste que dans la mémoire
+        de la page : la fermer ou la recharger l'oublie. Le serveur de synchronisation ne reçoit rien de plus qu'avec
+        l'application installée.
+      </li>
+      <li>
+        <strong>Ce que garde le navigateur</strong>, dans le stockage local du site : votre adresse email et le jeton de
+        session, chiffrés avec une clé que le navigateur garde lui aussi ; vos préférences (thème, délais, options du
+        générateur) ; l'état de la synchronisation du coffre ouvert et l'identifiant du dernier coffre ouvert, pour vous
+        le proposer en premier. Ce chiffrement empêche de les lire à l'œil nu, pas à un programme qui s'exécuterait dans
+        la page : n'utilisez la version web que sur un ordinateur de confiance.
+      </li>
+      <li>
+        <strong>La déconnexion</strong> efface du navigateur le jeton de session, le coffre ouvert et ce qui le reliait
+        au serveur. Votre adresse email reste, pour pré-remplir la connexion suivante.
+      </li>
+      <li>
+        <strong>Le serveur de la version web</strong> envoie le code de l'application au navigateur à chaque visite.
+        Comme tout site, il voit votre adresse IP, l'heure, les fichiers demandés et le nom de votre navigateur, et les
+        enregistre dans un journal d'accès limité en taille, qui ne garde que les requêtes les plus récentes. Il ne
+        reçoit rien de votre coffre ni de votre compte : la page appelle elle-même FlorAccess et le serveur de
+        synchronisation.
+      </li>
+      <li>
+        <strong>Le code vient du serveur.</strong> C'est le fonctionnement de tout site web : vous faites confiance à
+        son auteur pour servir le code publié. L'application installée, elle, ne change qu'à ses mises à jour.
+      </li>
+      <li>
+        <strong>Aucun cookie, aucune ressource d'un autre site</strong> : la version web ne dépose aucun cookie et ne
+        charge aucun script, aucune police et aucune image d'un autre site.
+      </li>
+    </ul>
+
     <h2>Où sont hébergées vos données</h2>
     <p>
-      Le site et les serveurs de synchronisation et d'authentification sont hébergés <strong>en France</strong>, chez
-      {SITE.host.name} ({SITE.host.address}). Votre coffre, lui, reste avant tout sur votre téléphone.
+      Le site, la version web et les serveurs de synchronisation et d'authentification sont hébergés
+      <strong>en France</strong>, chez {SITE.host.name} ({SITE.host.address}). Votre coffre, lui, reste avant tout sur
+      votre téléphone.
     </p>
 
     <h2>Qui peut accéder à vos données</h2>
@@ -272,6 +325,11 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
         La session du compte dure jusqu'à la déconnexion ou l'expiration du jeton.
       </li>
       <li>
+        <strong>Dans le navigateur (version web)</strong> : le coffre, jusqu'à la fermeture de la page ; le jeton de
+        session, jusqu'à la déconnexion ou son expiration ; votre adresse email et vos préférences, jusqu'à la
+        suppression du compte ou l'effacement des données du site dans le navigateur.
+      </li>
+      <li>
         <strong>Icônes des sites</strong> : dans le cache de l'application, redemandées au plus tard après 60 jours, et
         effacées dès que vous désactivez l'option (le système peut aussi vider ce cache pour libérer de l'espace).
       </li>
@@ -292,17 +350,23 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
         <em>Paramètres &gt; Compte et synchronisation &gt; Supprimer mon compte</em> (le mot de passe principal du
         coffre ouvert est demandé). Tous vos coffres sont d'abord effacés du serveur de synchronisation, immédiatement
         et définitivement, puis votre compte FlorAccess est supprimé. Les coffres de votre téléphone ne sont pas
-        touchés. Vous pouvez aussi écrire à<a href={accountDeletionMailto}>{SITE.author.email}</a> depuis l'adresse
+        touchés. Vous pouvez aussi écrire à <a href={accountDeletionMailto}>{SITE.author.email}</a> depuis l'adresse
         email de votre compte.
       </li>
       <li>
-        <strong>Supprimer un coffre du serveur</strong> :{' '}
+        <strong>Supprimer un coffre du serveur</strong>, depuis l'application installée seulement :{' '}
         <em>Paramètres &gt; Compte et synchronisation &gt; Coffres sur le serveur</em>, menu du coffre,{' '}
         <em>Supprimer du serveur</em> (le coffre doit être déverrouillé). Le fichier du téléphone n'est pas touché.
       </li>
       <li>
         <strong>Se déconnecter</strong> : <em>Paramètres &gt; Compte et synchronisation &gt; Se déconnecter</em>. Le
         jeton de session est supprimé du téléphone et la synchronisation s'arrête ; le coffre reste sur le téléphone.
+      </li>
+      <li>
+        <strong>Version web</strong> : <em>Paramètres &gt; Compte et synchronisation &gt; Se déconnecter</em> efface du
+        navigateur le jeton de session et le coffre ouvert. Effacer les données du site{' '}
+        <code>app.subrosa.florobart.fr</code> dans les réglages du navigateur efface le reste (adresse email,
+        préférences).
       </li>
       <li>
         <strong>Effacer les icônes des sites</strong> : <em>Paramètres &gt; Icônes des sites</em>, désactiver l'option.
@@ -359,7 +423,11 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
       <li>Aucune mesure d'audience, aucune publicité, aucun rapport de plantage, aucun SDK tiers.</li>
       <li>Aucune donnée vendue, louée ni partagée avec des tiers.</li>
       <li>Aucun accès aux contacts, à la position, à l'appareil photo, au micro ou aux SMS.</li>
-      <li>Aucune connexion réseau sans compte, sauf vers les sites de vos comptes si vous activez leurs icônes.</li>
+      <li>
+        Aucune connexion réseau sans compte, sauf vers les sites de vos comptes si vous activez leurs icônes (la version
+        web, elle, demande un compte).
+      </li>
+      <li>Aucun cookie dans la version web.</li>
     </ul>
 
     <h2>Enfants</h2>
